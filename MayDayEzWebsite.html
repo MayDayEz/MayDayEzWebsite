@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>MayDayEz Website</title>
+	<style>
+		body {
+			min-height: 100vh;
+			margin: 0;
+			font-family: 'Segoe UI', Arial, sans-serif;
+			transition: background 0.8s;
+		}
+		.social-box {
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -50%);
+			background: rgba(255, 255, 255, 0.15);
+			backdrop-filter: blur(10px);
+			padding: 2rem;
+			border-radius: 15px;
+			box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+			text-align: center;
+			border: 1px solid rgba(255, 255, 255, 0.2);
+		}
+		/* layout for multiple social links */
+		.links {
+			display: flex;
+			gap: 0.8rem;
+			align-items: center;
+			justify-content: center;
+			flex-wrap: wrap;
+		}
+		a.social-btn {
+			display: inline-flex;
+			align-items: center;
+			text-decoration: none;
+			color: white;
+			font-size: 1.05rem;
+			padding: 0.7rem 1.2rem;
+			border-radius: 8px;
+			transition: transform 0.18s, box-shadow 0.18s;
+			box-shadow: none;
+		}
+		.twitch-link {
+			background: linear-gradient(180deg,#9146FF 0%, #6b2ef7 100%);
+		}
+		a.social-btn:hover {
+			transform: translateY(-3px);
+			box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+		}
+		.icon {
+			width: 22px;
+			height: 22px;
+			margin-right: 10px;
+			fill: currentColor; /* let svg inherit the button text color */
+		}
+		a.social-btn:focus {
+			outline: 3px solid rgba(255,255,255,0.12);
+			outline-offset: 3px;
+			border-radius: 8px;
+		}
+	</style>
+	<script>
+		function getRandomColor() {
+			const letters = '0123456789ABCDEF';
+			let color = '#';
+			for (let i = 0; i < 6; i++) {
+				color += letters[Math.floor(Math.random() * 16)];
+			}
+			return color;
+		}
+		function setRandomGradient() {
+			const color1 = getRandomColor();
+			const color2 = getRandomColor();
+			document.body.style.background = `linear-gradient(135deg, ${color1} 0%, ${color2} 100%)`;
+		}
+		window.onload = setRandomGradient;
+	</script>
+</head>
+<body>
+	<div class="social-box">
+		<div class="links">
+			<a href="https://www.twitch.tv/maydayez" class="social-btn twitch-link" target="_blank" rel="noopener noreferrer">
+				<svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white">
+					<path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/>
+				</svg>
+				Twitch : MayDayEz
+			</a>
+			
+
+		</div>
+	</div>
+</body>
+</html>
