@@ -27,10 +27,10 @@
 		/* layout for multiple social links */
 		.links {
 			display: flex;
-			gap: 0.8rem;
+			flex-direction: column; /* stack links vertically */
+			gap: 1rem;
 			align-items: center;
 			justify-content: center;
-			flex-wrap: wrap;
 		}
 		a.social-btn {
 			display: inline-flex;
@@ -45,6 +45,22 @@
 		}
 		.twitch-link {
 			background: linear-gradient(180deg,#9146FF 0%, #6b2ef7 100%);
+		}
+		.discord-link {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.6rem;
+			text-decoration: none;
+			color: #ffffff;
+			font-weight: 600;
+			padding: 0.8rem 1.2rem;
+			border-radius: 8px;
+			background: linear-gradient(180deg,#5865F2 0%, #4752c4 100%);
+			transition: transform 0.2s, box-shadow 0.2s;
+		}
+		.discord-link:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 6px 18px rgba(88,101,242,0.25);
 		}
 		a.social-btn:hover {
 			transform: translateY(-3px);
@@ -89,6 +105,9 @@
 				Twitch : MayDayEz
 			</a>
 			
+				<a href="https://discord.gg/jDu4GmxVvM" class="social-btn discord-link" target="_blank" rel="noopener noreferrer">
+					Discord
+				</a>
 
 		</div>
 	</div>
