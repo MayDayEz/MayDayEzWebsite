@@ -631,7 +631,7 @@ paint();
   attemptedLoop=false;sync();refreshVisualizer();
  }
  function checkOverlap(){
-  if(!wantsPlay||audio.error||!deckGains.has(audio)||crossfadeDisabled||!audioContext||audioContext.state!=='running')return;
+  if(!wantsPlay||audio.error||deckGains.size!==2||crossfadeDisabled||!audioContext||audioContext.state!=='running')return;
   if(crossfade){
    const mix=crossfade;
    if(mix.to.error||(mix.started&&mix.to.paused)){resetOverlap();attemptedLoop=true;return;}
@@ -660,11 +660,15 @@ paint();
    const now=audioContext.currentTime;
    const out=deckGains.get(mix.from).gain,inc=deckGains.get(mix.to).gain;
    // Equal-power overlap; the source clip also contains its own fades.
-   const a=Float32Array.from({length:64},(_,i)=>Math.cos(i/63*Math.PI/2));
-   const b=Float32Array.from({length:64},(_,i)=>Math.sin(i/63*Math.PI/2));
    try{
     out.cancelScheduledValues(now);inc.cancelScheduledValues(now);
-    out.setValueCurveAtTime(a,now,left);inc.setValueCurveAtTime(b,now,left);
+    out.setValueAtTime(1,now);inc.setValueAtTime(0,now);
+    // Discrete ramps can be cancelled safely if the listener seeks or pauses.
+    for(let i=1;i<=24;i++){
+     const p=i/24,t=now+left*p;
+     out.linearRampToValueAtTime(Math.cos(p*Math.PI/2),t);
+     inc.linearRampToValueAtTime(Math.sin(p*Math.PI/2),t);
+    }
     mix.started=true;mix.from.loop=false;
    }catch{resetOverlap();attemptedLoop=true;}
   }).catch(()=>{if(crossfade===mix){resetOverlap();crossfadeDisabled=true;}});
@@ -832,7 +836,7 @@ paint();
  });
  onActive('seeking',()=>{if(crossfade)resetOverlap();});
  onActive('playing',()=>{if(!wantsPlay){audio.pause();return;}message.textContent='';startOverlapTimer();sync();});
- onActive('pause',()=>{if(!audio.ended&&!wantsPlay)stopOverlapTimer();});
+ onActive('pause',()=>{if(!audio.ended&&!crossfade?.started){wantsPlay=false;stopOverlapTimer();sync();}else if(!wantsPlay)stopOverlapTimer();});
  onActive('error',()=>{++playRequest;wantsPlay=false;stopOverlapTimer();message.textContent='BGM unavailable — missing or unsupported audio';sync();});
  play.addEventListener('click',()=>{
   if(wantsPlay||!audio.paused){++playRequest;wantsPlay=false;stopOverlapTimer();audio.pause();message.textContent='';sync();}
@@ -1115,7 +1119,8 @@ paint();
  document.addEventListener('click',event=>{
   if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
   const link=event.target.closest('nav a,#bgm-title');
-  if(!link||!/^https:\/\//.test(link.href)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!link||!/^https:\/\//.test(link.href))return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){event.preventDefault();location.assign(link.href);return;}
   event.preventDefault();
   if(leaving)return;leaving=true;
   veil.classList.add('is-leaving');
