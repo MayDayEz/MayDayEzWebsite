@@ -1,115 +1,179 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>MayDayEz Website</title>
-	<style>
-		body {
-			min-height: 100vh;
-			margin: 0;
-			font-family: 'Segoe UI', Arial, sans-serif;
-			transition: background 0.8s;
-		}
-		.social-box {
-			position: absolute;
-			top: 50%;
-			left: 50%;
-			transform: translate(-50%, -50%);
-			background: rgba(255, 255, 255, 0.15);
-			backdrop-filter: blur(10px);
-			padding: 2rem;
-			border-radius: 15px;
-			box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-			text-align: center;
-			border: 1px solid rgba(255, 255, 255, 0.2);
-		}
-		/* layout for multiple social links */
-		.links {
-			display: flex;
-			flex-direction: column; /* stack links vertically */
-			gap: 1rem;
-			align-items: center;
-			justify-content: center;
-		}
-		a.social-btn {
-			display: inline-flex;
-			align-items: center;
-			text-decoration: none;
-			color: white;
-			font-size: 1.05rem;
-			padding: 0.7rem 1.2rem;
-			border-radius: 8px;
-			transition: transform 0.18s, box-shadow 0.18s;
-			box-shadow: none;
-		}
-		.twitch-link {
-			background: linear-gradient(180deg,#9146FF 0%, #6b2ef7 100%);
-		}
-		.discord-link {
-			display: inline-flex;
-			align-items: center;
-			gap: 0.6rem;
-			text-decoration: none;
-			color: #ffffff;
-			font-weight: 600;
-			padding: 0.8rem 1.2rem;
-			border-radius: 8px;
-			background: linear-gradient(180deg,#5865F2 0%, #4752c4 100%);
-			transition: transform 0.2s, box-shadow 0.2s;
-		}
-		.discord-link:hover {
-			transform: translateY(-2px);
-			box-shadow: 0 6px 18px rgba(88,101,242,0.25);
-		}
-		a.social-btn:hover {
-			transform: translateY(-3px);
-			box-shadow: 0 8px 20px rgba(0,0,0,0.18);
-		}
-		.icon {
-			width: 22px;
-			height: 22px;
-			margin-right: 10px;
-			fill: currentColor; /* let svg inherit the button text color */
-		}
-		a.social-btn:focus {
-			outline: 3px solid rgba(255,255,255,0.12);
-			outline-offset: 3px;
-			border-radius: 8px;
-		}
-	</style>
-	<script>
-		function getRandomColor() {
-			const letters = '0123456789ABCDEF';
-			let color = '#';
-			for (let i = 0; i < 6; i++) {
-				color += letters[Math.floor(Math.random() * 16)];
-			}
-			return color;
-		}
-		function setRandomGradient() {
-			const color1 = getRandomColor();
-			const color2 = getRandomColor();
-			document.body.style.background = `linear-gradient(135deg, ${color1} 0%, ${color2} 100%)`;
-		}
-		window.onload = setRandomGradient;
-	</script>
-</head>
-<body>
-	<div class="social-box">
-		<div class="links">
-			<a href="https://www.twitch.tv/maydayez" class="social-btn twitch-link" target="_blank" rel="noopener noreferrer">
-				<svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white">
-					<path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/>
-				</svg>
-				Twitch : MayDayEz
-			</a>
-			
-				<a href="https://discord.gg/jDu4GmxVvM" class="social-btn discord-link" target="_blank" rel="noopener noreferrer">
-					Discord
-				</a>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MayDayEz • Twitch & Discord</title>
 
-		</div>
-	</div>
-</body>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;background:linear-gradient(#121035,#71429d,#201938);color:#fff8ec;font-family:Segoe UI,Tahoma,sans-serif;display:grid;place-items:center;padding:32px 20px}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated}
+main{text-align:center;width:min(100%,408px);filter:drop-shadow(0 8px 22px #180d4544)}
+#gamepad{width:144px;height:120px;image-rendering:pixelated;vertical-align:bottom}
+h1{font:1000 clamp(44px,11.5vw,68px)/1.1 'Arial Black',Arial,sans-serif;letter-spacing:0;margin:5px 0 14px;text-shadow:0 5px #311a56,0 6px 16px #29184980}
+.secret{display:grid;place-items:center;width:100%;margin:16px auto;padding:0;border:0;background:transparent;color:inherit;cursor:pointer;text-shadow:0 1px 3px #100d25,0 1px 6px #100d25}
+.secret>span{grid-area:1/1}
+.hint{font:italic 17px Georgia,serif;border-bottom:2px dotted #fff9;padding:4px 0}
+.quote{font:italic 16px/1.5 Georgia,serif;text-wrap:balance}
+.quote span{display:inline-block}
+.secret[aria-expanded=false] .quote,.secret[aria-expanded=true] .hint{visibility:hidden;opacity:0}
+@media(prefers-reduced-motion:no-preference){.secret>span{transition:opacity .2s}}
+nav{margin-top:28px}
+.song svg:first-child{background:#b51f40}
+.song b{display:block;font-size:17px;line-height:1.4}
+.song span{display:block;font-size:14px;color:#d6cfea;line-height:1.45}
+
+a{color:inherit;background:#191432f5;border:2px solid #ffffff50;box-shadow:0 5px #100d25;transition:transform .16s,border-color .16s;cursor:pointer}
+a{display:flex;align-items:center;text-align:left;padding:15px 20px;gap:17px;text-decoration:none;border-radius:18px;margin-top:17px}
+strong{display:block;font-size:21px;line-height:1.3;letter-spacing:-.4px}
+
+svg{width:24px;height:24px;fill:currentColor}
+a svg:first-child{background:#9248ec;width:49px;height:49px;padding:10px;border-radius:13px;color:white}
+nav a:last-child svg:first-child{background:#5865f2}
+a svg:last-child{margin-left:auto;color:#ded3ff}
+
+
+:is(a):hover{transform:translateY(-3px);border-color:#fff3dc}
+:focus-visible{outline:3px solid #ffe792;outline-offset:5px}
+a:active{transform:translateY(2px)}
+@media(max-width:380px){a{padding:12px;gap:12px}}
+@media(max-height:630px){#gamepad{width:96px;height:80px}nav{margin-top:18px}body{padding-bottom:32px}}
+@media(prefers-reduced-motion:reduce){a{transition:none}}
+</style>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<main>
+<canvas id="gamepad" width="24" height="20" aria-hidden="true"></canvas>
+<h1>MayDayEz</h1>
+<button class="secret" type="button" lang="en" aria-expanded="false" aria-controls="quote">
+ <span class="hint"><span aria-hidden="true">✦ … ✦</span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Reveal quote</span></span>
+ <span class="quote" id="quote"><span>Caught between wanting you to know</span> <span>and hoping you never find out.</span></span>
+</button>
+<nav aria-label="ช่องทางติดตาม">
+<a href="https://www.twitch.tv/maydayez" target="_blank" rel="noopener noreferrer">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg>
+<strong>Twitch</strong>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path id="arrow" d="M6 18 18 6M6 6h12v12" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg></a>
+<a href="https://discord.gg/jDu4GmxVvM" target="_blank" rel="noopener noreferrer">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 4Q7 3 9 3l1 2h4l1-2q2 0 4 1 4 6 4 13-2 2-6 3l-1.4-2 2.4-1.5-.5-.6q-5.5 2.6-11 0l-.5.6L8.4 18 7 20q-4-1-6-3Q1 10 5 4M6 12a2 2.4 0 1 0 4 0 2 2.4 0 1 0-4 0m8 0a2 2.4 0 1 0 4 0 2 2.4 0 1 0-4 0"/></svg>
+<strong>Discord</strong>
+<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></a>
+</nav>
+<a class="song" href="https://youtu.be/ABDIqJbjr_w" target="_blank" rel="noopener noreferrer" title="ฟังบน YouTube">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4Q12 3 20 4Q23 4 23 9V15Q23 20 20 20Q12 21 4 20Q1 20 1 15V9Q1 4 4 4Z" fill="white"/><path d="M10 8L16 12L10 16Z" fill="#b51f40"/></svg>
+<div><b>ไม่บอกเธอ</b><span>Bedroom Audio</span></div>
+<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>
+</a>
+</main>
+<script>
+const secret=document.querySelector('.secret');
+let pinned=false;
+function reveal(show){secret.setAttribute('aria-expanded',String(show))}
+secret.onpointerenter=e=>{if(e.pointerType==='mouse')reveal(true)};
+secret.onpointerleave=()=>reveal(pinned);
+secret.onclick=()=>{pinned=!pinned;reveal(pinned)};
+secret.onblur=()=>{pinned=false;reveal(false)};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){pinned=false;reveal(false)}
+});
+const gamepad=document.querySelector('#gamepad').getContext('2d');
+// Pixel controller with a stepped cable, D-pad and face buttons.
+function rect(color,x,y,w,h){
+ gamepad.fillStyle=color;
+ gamepad.fillRect(x,y,w,h);
+}
+const edge='#17112f',light='#fff6df',shade='#aa92ea';
+for(const [x,y,w,h] of [[11,3,2,3],[11,2,6,1],[16,0,2,2]])rect(edge,x,y,w,h);
+for(let x=0;x<12;x++){
+ const top=[11,8,6,5,4,4,4,4,4,5,5,5][x];
+ const bottom=[18,19,20,20,20,19,18,17,16,15,15,15][x];
+ for(const i of [x,23-x]){
+  rect(edge,i,top,1,bottom-top);
+  if(x){
+   rect(shade,i,top+1,1,bottom-top-2);
+   rect(light,i,top+1,1,bottom-top-4);
+  }
+ }
+}
+rect(edge,3,9,6,2);
+rect(edge,5,7,2,6);
+rect('#675296',5,9,2,2);
+rect(edge,10,11,4,1);
+rect('#e54f89',18,7,3,3);
+rect('#8b4ae4',15,10,3,3);
+rect('#ffb2cb',18,7,2,1);
+rect('#cea6ff',15,10,2,1);
+const scene=document.querySelector('#scene'), c=scene.getContext('2d');
+const palettes=[
+ ['#100f36','#433585','#ae5eaa','#ffad88','#774683','#392855','#17132f'],
+ ['#090f31','#243882','#376fab','#7be8dc','#32558b','#232d5d','#0d132e'],
+ ['#190d39','#572577','#cd5284','#ffc379','#8f426e','#482044','#1c1030']
+];
+const morning=['#615399','#db8597','#ffbb8c','#ffe6a3','#ab7591','#604d81','#282343'];
+const day=['#225caa','#439fda','#95d9ea','#ffeab7','#5694b2','#326185','#162c51'];
+const stops=[[0,palettes[1]],[5,palettes[1]],[6.5,morning],[9,day],[15,day],[17.5,palettes[2]],[19,palettes[0]],[22,palettes[1]],[24,palettes[1]]];
+function skyAt(hour){
+ const i=stops.findIndex(([time])=>time>hour);
+ const [start,colors]=stops[i-1], [end,next]=stops[i];
+ const t=(hour-start)/(end-start);
+ return colors.map((color,k)=>'#'+[1,3,5].map(j=>{
+  const a=parseInt(color.slice(j,j+2),16),b=parseInt(next[k].slice(j,j+2),16);
+  return Math.round(a+(b-a)*t).toString(16).padStart(2,'0');
+ }).join(''));
+}
+function paint(){
+ const scale=Math.max(2,Math.round(innerHeight/270));
+ const w=scene.width=Math.ceil(innerWidth/scale), h=scene.height=Math.ceil(innerHeight/scale);
+ const now=new Date(),hour=now.getHours()+now.getMinutes()/60;
+ const sunlight=hour>=6&&hour<18;
+ const [night,blue,rose,gold,far,mid,dark]=skyAt(hour);
+ let seed=412;
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+ function box(color,x,y,a=1,b=1){c.fillStyle=color;c.fillRect(Math.floor(x),Math.floor(y),Math.ceil(a),Math.ceil(b))}
+ const horizon=Math.floor(h*.72), moon=Math.floor(w*.82);
+ const sky=c.createLinearGradient(0,0,0,h);
+ [ [0,night],[.34,blue],[.6,rose],[.72,gold],[.73,rose],[.86,blue],[1,night] ].forEach(([s,col])=>sky.addColorStop(s,col));
+ box(sky,0,0,w,h);
+ for(let i=0;i<w*h/360;i++){
+   const x=rand()*w,y=rand()*h*.57;
+   if(sunlight)continue;
+   box('#fff6df'+(i%3?'77':'ee'),x,y);
+   if(i%15===0){box('#fff3cb99',x-1,y,3);box('#fff3cb99',x,y-2,1,5)}
+ }
+ const r=Math.min(h*.067,w*.06),cy=Math.floor(h*(.32-.19*Math.sin(Math.PI*((hour+6)%12)/12)));
+ for(let y=-Math.floor(r);y<=r;y++){
+   let a=Math.round(Math.sqrt(r*r-y*y));
+   let cut=!sunlight&&Math.abs(y+r*.35)<r*.94?Math.sqrt((r*.94)**2-(y+r*.35)**2):0;
+   box('#ffe5ae',moon-a,cy+y,cut?Math.min(a*2+1,Math.max(0,a+r*.5-cut)):a*2+1);
+ }
+ for(let i=0;i<32;i++){
+   let x=rand()*w,y=h*(.38+rand()*.3);
+   box('#ffccbd45',x,y,rand()*w*.16+4);
+   box('#ffccbd38',x+5,y-2,rand()*w*.07+2,2);
+ }
+ for(let i=0;i<w*2;i++){
+   const t=rand();
+   box(i%3?'#ffd1b545':'#22144855',rand()*w,horizon+t*h*.28,rand()*10+1);
+ }
+ for(let k=0;k<3;k++){
+   let noise=0;
+   for(let x=0;x<w;x++){
+     noise=noise*.93+rand()*2-1;
+     const d=Math.abs(x/w-.5)*2;
+     const y=horizon+h*(k*.135-d*d*.19+.036*Math.sin(x*.06+4*k)+.018*Math.sin(x*.13))+noise;
+     const base=k===0?horizon:k===1?horizon+h*.11:h;
+     box([far,mid,dark][k],x,y,1,Math.max(0,base-y));
+     if(k>0&&d>.46&&rand()<.16){
+       const height=Math.floor((rand()*.12+.025)*h*d*k/2);
+       for(let j=0;j<height;j++){
+         let b=Math.floor(j*.21*(1-(j%5)*.1));
+         box(k===1?mid:dark,x-b,y-height+j,2*b+1,2);
+       }
+     }
+   }
+ }
+}
+setInterval(paint,60000); document.addEventListener('visibilitychange',paint); addEventListener('resize',paint);
+paint();
+</script>
 </html>
