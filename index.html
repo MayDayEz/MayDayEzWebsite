@@ -104,6 +104,9 @@ html.entry-pending.entry-exiting #scene{animation:entry-scene-sharp .8s ease-out
 @keyframes entry-scene-sharp{from{filter:blur(12px)}to{filter:blur(0px)}}
 @keyframes entry-profile-in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.bgm-entry button span,.bgm-entry.is-exiting,.bgm-entry.is-exiting button span,html.entry-pending.entry-exiting main,html.entry-pending.entry-exiting #scene{animation:none}}
+/* Anonymous unique browser counter */
+.visitor-counter{display:flex;align-items:center;justify-content:center;gap:7px;margin:18px auto 0;color:#fff8ec;font-size:12px;font-weight:600;text-shadow:0 1px 4px #100d25;font-variant-numeric:tabular-nums}
+.visitor-counter svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
 
@@ -151,6 +154,7 @@ html.entry-pending.entry-exiting #scene{animation:entry-scene-sharp .8s ease-out
 <strong>Discord</strong>
 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></a>
 </nav>
+<div class="visitor-counter" lang="en" title="Approximate unique browsers since the counter was enabled; a random ID is stored locally."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="visitor-count">— Unique Visitors</span></div>
 </main>
 <div id="bgm-entry" class="bgm-entry" lang="en" role="dialog" aria-modal="true" aria-label="Enter website">
  <button id="bgm-enter" type="button" aria-label="Click to enter and play music"><span>click to enter...</span></button>
@@ -421,6 +425,47 @@ paint();
  // Native looping restarts at 0, not the hook; the hook is applied once per page load.
  if(audio.readyState>=1)initializePosition();
  sync();
+})();
+</script>
+<script>
+(()=>{
+ const base="https://imfvlmerutjofetfemld.supabase.co/rest/v1/";
+ const headers={apikey:"sb_publishable_VC2utSMuYMYSp1A9VhizYw_SNj4U-7K"};
+ const node=document.getElementById('visitor-count');
+ const storageKey='maydayez.uniqueVisitor.v1';
+ const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+ function visitorId(){
+  try{
+   let id=localStorage.getItem(storageKey);
+   if(!uuidPattern.test(id||'')){
+    id=crypto.randomUUID();
+    localStorage.setItem(storageKey,id);
+    id=localStorage.getItem(storageKey);
+   }
+   return uuidPattern.test(id||'')?id:null;
+  }catch{return null;}
+ }
+ async function update(){
+  const id=visitorId();
+  if(id){
+   try{
+    const result=await fetch(base+'site_visitors',{method:'POST',headers:{...headers,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({visitor_id:id}),signal:AbortSignal.timeout(10000)});
+    if(!result.ok){
+     const error=await result.json().catch(()=>null);
+     if(result.status!==409||error?.code!=='23505')console.warn('Visitor registration unavailable');
+    }
+   }catch{/* Still attempt to display the total. */}
+  }
+  try{
+   const result=await fetch(base+'site_visitor_total?select=total&singleton=eq.true',{headers,cache:'no-store',signal:AbortSignal.timeout(10000)});
+   if(!result.ok)throw new Error('Counter unavailable');
+   const rows=await result.json();
+   const n=rows?.[0]?.total;
+   if(n===null||n===undefined||!/^\d+$/.test(String(n)))throw new Error('Invalid total');
+   node.textContent=BigInt(n).toLocaleString('en-US')+' Unique Visitors';
+  }catch{node.textContent='— Unique Visitors';}
+ }
+ update();
 })();
 </script>
 </html>
