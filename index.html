@@ -81,26 +81,32 @@ a:active{transform:translateY(2px)}
 .bgm-volume-row output{text-align:right}
 @media(max-width:380px){.bgm-player{padding:12px}.bgm-top{gap:7px}.bgm-note{width:30px;height:30px}.bgm-buttons{gap:2px}}
 
-/* Fullscreen entry gate: keep the live pixel landscape visible through a blurred veil. */
+/* Fullscreen entry overlay: animate the canvas, veil and profile independently. */
 html.entry-pending{overflow:hidden}
-main{opacity:1;transform:translateY(0);transition:opacity .65s ease-out,transform .65s ease-out}
 html.entry-pending main{visibility:hidden;opacity:0;transform:translateY(20px)}
-html.entry-pending.entry-exiting main{visibility:visible;opacity:1;transform:translateY(0);transition-delay:.15s}
-.bgm-entry{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#fff8ec;overflow:hidden}
-.bgm-entry::backdrop{background:rgba(14,12,28,.68);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background-color .8s ease-out,backdrop-filter .8s ease-out,-webkit-backdrop-filter .8s ease-out}
-.bgm-entry.is-exiting::backdrop{background-color:transparent;backdrop-filter:blur(0px);-webkit-backdrop-filter:blur(0px)}
-.bgm-entry.is-exiting button{opacity:0;transform:translateY(-6px);cursor:default;pointer-events:none}
-.bgm-entry button{display:grid;place-items:center;width:100%;height:100%;margin:0;padding:24px;border:0;background:transparent;color:#fff8ec;font:700 clamp(22px,4vw,29px)/1.3 Segoe UI,Tahoma,sans-serif;text-shadow:0 2px 12px #100d25;cursor:pointer;transition:color .18s,opacity .32s ease,transform .32s ease}
-.bgm-entry[open] button span{animation:entry-fade-in .6s ease-out both}
-@keyframes entry-fade-in{from{opacity:0}to{opacity:1}}
+html.entry-pending #scene{filter:blur(12px)}
+html.entry-pending.entry-exiting main{visibility:visible;animation:entry-profile-in .65s ease-out .15s both}
+html.entry-pending.entry-exiting #scene{animation:entry-scene-sharp .8s ease-out both}
+.bgm-entry{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;width:100%;height:100%;margin:0;padding:0;border:0;background:rgba(14,12,28,.68);color:#fff8ec;overflow:hidden}
+.bgm-entry[hidden]{display:none!important}
+.bgm-entry button{display:grid;place-items:center;width:100%;height:100%;margin:0;padding:24px;border:0;background:transparent;color:#fff8ec;font:700 clamp(22px,4vw,29px)/1.3 Segoe UI,Tahoma,sans-serif;text-shadow:0 2px 12px #100d25;cursor:pointer;transition:color .18s}
+.bgm-entry button span{display:block;animation:entry-text-in .6s ease-out both}
+.bgm-entry.is-exiting{animation:entry-veil-out .8s ease-out both}
+.bgm-entry.is-exiting button span{animation:entry-text-out .32s ease-out both}
+.bgm-entry.is-exiting button{cursor:default;pointer-events:none}
 .bgm-entry button:hover{color:#e7d5ff}
 .bgm-entry button:focus-visible{outline:2px solid #c6a2ff;outline-offset:-8px}
-@media(prefers-reduced-motion:reduce){main,.bgm-entry button,.bgm-entry::backdrop{transition:none}.bgm-entry[open] button span{animation:none}}
+@keyframes entry-text-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes entry-text-out{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-6px)}}
+@keyframes entry-veil-out{from{opacity:1}to{opacity:0}}
+@keyframes entry-scene-sharp{from{filter:blur(12px)}to{filter:blur(0px)}}
+@keyframes entry-profile-in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.bgm-entry button span,.bgm-entry.is-exiting,.bgm-entry.is-exiting button span,html.entry-pending.entry-exiting main,html.entry-pending.entry-exiting #scene{animation:none}}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
 
 
-<main>
+<main inert tabindex="-1">
 <div class="profile-avatar">
  <img id="discord-avatar" alt="Discord profile avatar" hidden referrerpolicy="no-referrer">
  <span class="profile-dot" id="discord-dot" data-status="unknown" aria-hidden="true" hidden></span>
@@ -144,9 +150,9 @@ html.entry-pending.entry-exiting main{visibility:visible;opacity:1;transform:tra
 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></a>
 </nav>
 </main>
-<dialog id="bgm-entry" class="bgm-entry" lang="en" aria-label="Enter website">
+<div id="bgm-entry" class="bgm-entry" lang="en" role="dialog" aria-modal="true" aria-label="Enter website">
  <button id="bgm-enter" type="button" aria-label="Click to enter and play music"><span>click to enter...</span></button>
-</dialog>
+</div>
 <script>
 // Fixed start: 9 December 2026, midnight in Thailand (UTC+7).
 const countdownStart = Date.parse('2026-12-09T00:00:00+07:00');
@@ -330,16 +336,29 @@ paint();
  const el=id=>document.getElementById(id);
  const audio=el('bgm-audio'), play=el('bgm-play'), mute=el('bgm-mute');
  const volume=el('bgm-volume'), volumeValue=el('bgm-volume-value');
- const entry=el('bgm-entry');
+ const entry=el('bgm-entry'), entryButton=el('bgm-enter'), profile=document.querySelector('main');
  const root=document.documentElement;
  const closeEntry=()=>{
   if(!root.classList.contains('entry-pending')||root.classList.contains('entry-exiting'))return;
-  const finish=()=>{if(entry.open)entry.close();root.classList.remove('entry-pending','entry-exiting');entry.classList.remove('is-exiting');};
+  const finish=()=>{
+   if(entry.hidden)return;
+   entry.hidden=true;
+   root.classList.remove('entry-pending','entry-exiting');
+   entry.classList.remove('is-exiting');
+   profile.inert=false;
+   profile.focus({preventScroll:true});
+  };
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
-  root.classList.add('entry-exiting');entry.classList.add('is-exiting');
-  setTimeout(finish,850);
+  root.classList.add('entry-exiting');
+  entry.classList.add('is-exiting');
+  entry.addEventListener('animationend',function done(event){
+   if(event.target!==entry||event.animationName!=='entry-veil-out')return;
+   entry.removeEventListener('animationend',done);
+   finish();
+  });
+  setTimeout(finish,950);
  };
- const openEntry=()=>{if(!entry.open)entry.showModal()};
+ const openEntry=()=>{entry.hidden=false;profile.inert=true;entryButton.focus({preventScroll:true})};
  const seek=el('bgm-seek'), current=el('bgm-current'), duration=el('bgm-duration'), message=el('bgm-message');
  el('bgm-title').textContent=BGM.title;el('bgm-title').href=BGM.youtube;
  el('bgm-artist').textContent=BGM.artist;
@@ -388,7 +407,7 @@ paint();
   closeEntry();
   if(BGM.url.trim())startPlayback();
  });
- entry.addEventListener('cancel',event=>event.preventDefault());
+ entry.addEventListener('keydown',event=>{if(event.key==='Tab'){event.preventDefault();entryButton.focus({preventScroll:true});}});
  openEntry();
  seek.addEventListener('input',()=>{if(validDuration()){initialPosition=false;audio.currentTime=Number(seek.value);sync();}});
  if(!BGM.url.trim()){
