@@ -267,8 +267,8 @@ function skyAt(hour){
   return Math.round(a+(b-a)*t).toString(16).padStart(2,'0');
  }).join(''));
 }
-// Cache the original scene as four layers; only composite while the mouse moves.
-const sceneLayers=Array.from({length:4},()=>document.createElement('canvas'));
+// Keep the landscape and its water reflections together; only the sky moves independently.
+const sceneLayers=Array.from({length:2},()=>document.createElement('canvas'));
 const sceneMotion=matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
 const sceneRoot=document.documentElement;
 let sceneX=0,sceneY=0,sceneTargetX=0,sceneTargetY=0,sceneFrame=0;
@@ -277,15 +277,16 @@ function compositeScene(){
  if(!w||!h)return;
  c.clearRect(0,0,w,h);c.imageSmoothingEnabled=false;
  for(let i=0;i<sceneLayers.length;i++){
-  const depth=[.15,.32,.65,1][i];
-  const px=sceneX*depth*16*w/Math.max(1,innerWidth);
-  const py=sceneY*depth*9*h/Math.max(1,innerHeight);
-  if(Math.abs(px)<.015&&Math.abs(py)<.015)c.drawImage(sceneLayers[i],0,0);
-  else {
-   // Clamp the sampling window inside the layer: no exposed edges.
-   const mx=Math.abs(px),my=Math.abs(py);
-   c.drawImage(sceneLayers[i],mx-px,my-py,w-2*mx,h-2*my,0,0,w,h);
-  }
+  // Gentle horizontal motion only for the entire landscape. Never shift its ground vertically.
+  const px=Math.round(sceneX*(i===0?3:8)*w/Math.max(1,innerWidth));
+  const py=i===0?Math.round(sceneY*3*h/Math.max(1,innerHeight)):0;
+  const layer=sceneLayers[i];
+  c.drawImage(layer,px,py);
+  // Extend edge pixels instead of scaling the image or opening gaps.
+  if(px>0)c.drawImage(layer,0,0,1,h,0,py,px,h);
+  if(px<0)c.drawImage(layer,w-1,0,1,h,w+px,py,-px,h);
+  if(py>0)c.drawImage(c,0,py,w,1,0,0,w,py);
+  if(py<0)c.drawImage(c,0,h+py-1,w,1,0,h+py,w,-py);
  }
 }
 function animateScene(){
@@ -344,12 +345,13 @@ function paint(){
    box('#ffccbd45',x,y,rand()*w*.16+4);
    box('#ffccbd38',x+5,y-2,rand()*w*.07+2,2);
  }
+ // Water and all terrain share one anchored layer to preserve their contact.
+ target=sceneLayers[1].getContext('2d');
  for(let i=0;i<w*2;i++){
    const t=rand();
    box(i%3?'#ffd1b545':'#22144855',rand()*w,horizon+t*h*.28,rand()*10+1);
  }
  for(let k=0;k<3;k++){
-   target=sceneLayers[k+1].getContext('2d');
    let noise=0;
    for(let x=0;x<w;x++){
      noise=noise*.93+rand()*2-1;
