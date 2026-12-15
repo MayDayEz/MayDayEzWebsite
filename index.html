@@ -83,17 +83,19 @@ a:active{transform:translateY(2px)}
 
 /* Fullscreen entry gate: keep the live pixel landscape visible through a blurred veil. */
 html.entry-pending{overflow:hidden}
-main{opacity:1;transform:translateY(0);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.75,.25,1)}
-html.entry-pending main{visibility:hidden;opacity:0;transform:translateY(12px)}
-html.entry-pending.entry-exiting main{visibility:visible;opacity:1;transform:translateY(0)}
+main{opacity:1;transform:translateY(0);transition:opacity .65s ease-out,transform .65s ease-out}
+html.entry-pending main{visibility:hidden;opacity:0;transform:translateY(20px)}
+html.entry-pending.entry-exiting main{visibility:visible;opacity:1;transform:translateY(0);transition-delay:.15s}
 .bgm-entry{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#fff8ec;overflow:hidden}
-.bgm-entry::backdrop{background:rgba(14,12,28,.68);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background-color .65s ease,backdrop-filter .65s ease,-webkit-backdrop-filter .65s ease}
+.bgm-entry::backdrop{background:rgba(14,12,28,.68);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background-color .8s ease-out,backdrop-filter .8s ease-out,-webkit-backdrop-filter .8s ease-out}
 .bgm-entry.is-exiting::backdrop{background-color:transparent;backdrop-filter:blur(0px);-webkit-backdrop-filter:blur(0px)}
 .bgm-entry.is-exiting button{opacity:0;transform:translateY(-6px);cursor:default;pointer-events:none}
 .bgm-entry button{display:grid;place-items:center;width:100%;height:100%;margin:0;padding:24px;border:0;background:transparent;color:#fff8ec;font:700 clamp(22px,4vw,29px)/1.3 Segoe UI,Tahoma,sans-serif;text-shadow:0 2px 12px #100d25;cursor:pointer;transition:color .18s,opacity .32s ease,transform .32s ease}
+.bgm-entry[open] button span{animation:entry-fade-in .6s ease-out both}
+@keyframes entry-fade-in{from{opacity:0}to{opacity:1}}
 .bgm-entry button:hover{color:#e7d5ff}
 .bgm-entry button:focus-visible{outline:2px solid #c6a2ff;outline-offset:-8px}
-@media(prefers-reduced-motion:reduce){main,.bgm-entry button,.bgm-entry::backdrop{transition:none}}
+@media(prefers-reduced-motion:reduce){main,.bgm-entry button,.bgm-entry::backdrop{transition:none}.bgm-entry[open] button span{animation:none}}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
 
@@ -143,7 +145,7 @@ html.entry-pending.entry-exiting main{visibility:visible;opacity:1;transform:tra
 </nav>
 </main>
 <dialog id="bgm-entry" class="bgm-entry" lang="en" aria-label="Enter website">
- <button id="bgm-enter" type="button" aria-label="Click to enter and play music">click to enter...</button>
+ <button id="bgm-enter" type="button" aria-label="Click to enter and play music"><span>click to enter...</span></button>
 </dialog>
 <script>
 // Fixed start: 9 December 2026, midnight in Thailand (UTC+7).
@@ -335,7 +337,7 @@ paint();
   const finish=()=>{if(entry.open)entry.close();root.classList.remove('entry-pending','entry-exiting');entry.classList.remove('is-exiting');};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
   root.classList.add('entry-exiting');entry.classList.add('is-exiting');
-  setTimeout(finish,700);
+  setTimeout(finish,850);
  };
  const openEntry=()=>{if(!entry.open)entry.showModal()};
  const seek=el('bgm-seek'), current=el('bgm-current'), duration=el('bgm-duration'), message=el('bgm-message');
