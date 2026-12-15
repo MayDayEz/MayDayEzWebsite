@@ -77,6 +77,8 @@ a:active{transform:translateY(2px)}
 .bgm-seek::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff8ec;margin-top:-3.5px;border:none}
 .bgm-seek::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff8ec;border:none}
 .bgm-seek:disabled{cursor:default;opacity:.5}.bgm-message{margin:6px 0 0;font-size:11px;color:#d6cfea;line-height:1.4}.bgm-message:empty{display:none}
+.bgm-volume-row{display:grid;grid-template-columns:auto minmax(0,1fr) 34px;align-items:center;gap:9px;margin-top:3px;font-size:11px;color:#d6cfea;font-variant-numeric:tabular-nums}
+.bgm-volume-row output{text-align:right}
 @media(max-width:380px){.bgm-player{padding:12px}.bgm-top{gap:7px}.bgm-note{width:30px;height:30px}.bgm-buttons{gap:2px}}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
@@ -99,13 +101,13 @@ a:active{transform:translateY(2px)}
   <div class="bgm-info"><a class="bgm-title" id="bgm-title" href="https://www.youtube.com/watch?v=zrBPHUKcKow" target="_blank" rel="noopener noreferrer" title="Open on YouTube" lang="th">จดหมายรัก (Sincerely Yours)</a><div class="bgm-subtitle" id="bgm-artist">Proo Thunwa</div></div>
   <div class="bgm-buttons">
    <button class="bgm-button bgm-play" id="bgm-play" type="button" data-playing="false" aria-label="Play" title="Play"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 12 7-12 7z" fill="currentColor" stroke="none"/></svg><svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14" stroke-width="3"/></svg></button>
-   <button class="bgm-button" id="bgm-stop" type="button" aria-label="Stop" title="Stop and reset"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor" stroke="none"/></svg></button>
    <button class="bgm-button bgm-mute" id="bgm-mute" type="button" aria-pressed="false" aria-label="Mute" title="Mute"><svg class="volume-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm12 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><svg class="muted-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm13 0 5 6m0-6-5 6"/></svg></button>
   </div>
  </div>
  <div class="bgm-timeline"><span id="bgm-current">0:00</span><input id="bgm-seek" class="bgm-seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Music position" disabled><span id="bgm-duration">--:--</span></div>
+ <div class="bgm-volume-row"><label for="bgm-volume">Volume</label><input id="bgm-volume" class="bgm-seek" type="range" min="0" max="100" step="1" value="15" aria-label="Volume"><output id="bgm-volume-value" for="bgm-volume">15%</output></div>
  <p class="bgm-message" id="bgm-message" role="status"></p>
- <audio id="bgm-audio" preload="metadata" loop></audio>
+ <audio id="bgm-audio" preload="auto" loop></audio>
 </section>
 <section class="countdown" lang="en" aria-label="Time left to decide">
  <h2 class="countdown-title">Do It or Let It Go</h2>
@@ -304,21 +306,24 @@ paint();
   youtube:'https://www.youtube.com/watch?v=zrBPHUKcKow',
   url:'./bgm.mp3', // Place an authorized audio file beside index.html, or use a direct HTTPS audio URL.
   hookStart:60, // Temporary: set to the actual chorus position in seconds.
-  volume:0.30
+  volume:0.15
  };
  const el=id=>document.getElementById(id);
- const audio=el('bgm-audio'), play=el('bgm-play'), stop=el('bgm-stop'), mute=el('bgm-mute');
+ const audio=el('bgm-audio'), play=el('bgm-play'), mute=el('bgm-mute');
+ const volume=el('bgm-volume'), volumeValue=el('bgm-volume-value');
  const seek=el('bgm-seek'), current=el('bgm-current'), duration=el('bgm-duration'), message=el('bgm-message');
  el('bgm-title').textContent=BGM.title;el('bgm-title').href=BGM.youtube;
  el('bgm-artist').textContent=BGM.artist;
  audio.volume=BGM.volume;
- let initialPosition=true, wantsPlay=false, playRequest=0, autoplayAttempted=false;
+ let initialPosition=true, wantsPlay=false, playRequest=0, autoplayAttempted=false, autoplayBlocked=false;
  const format=t=>{const n=Math.floor(Math.max(0,Number.isFinite(t)?t:0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
  const validDuration=()=>Number.isFinite(audio.duration)&&audio.duration>0;
  function sync(){
   const playing=!audio.paused&&!audio.ended&&!audio.error;
   play.dataset.playing=String(playing);play.title=playing?'Pause':'Play';play.setAttribute('aria-label',play.title);
   mute.setAttribute('aria-pressed',String(audio.muted));mute.title=audio.muted?'Unmute':'Mute';mute.setAttribute('aria-label',mute.title);
+  const level=Math.round(audio.volume*100);
+  volume.value=String(level);volumeValue.textContent=level+'%';volume.style.setProperty('--progress',level+'%');volume.setAttribute('aria-valuetext',level+' percent');
   const valid=validDuration()&&!audio.error, total=valid?audio.duration:0;
   seek.disabled=!valid;seek.max=String(total);seek.value=String(valid?Math.min(total,audio.currentTime):0);
   seek.style.setProperty('--progress',(total?Math.min(100,audio.currentTime/total*100):0)+'%');
@@ -331,11 +336,11 @@ paint();
   audio.currentTime=BGM.hookStart<audio.duration?Math.max(0,BGM.hookStart):0;
  }
  async function startPlayback(){
-  const request=++playRequest;wantsPlay=true;message.textContent='';
+  const request=++playRequest;wantsPlay=true;autoplayBlocked=false;message.textContent='';
   if(audio.error)audio.load();
   initializePosition();
   try{await audio.play();if(request===playRequest&&wantsPlay)message.textContent='';}
-  catch(error){if(request===playRequest&&wantsPlay){wantsPlay=false;message.textContent=error.name==='NotAllowedError'?'Press play to start music':'BGM unavailable';}}
+  catch(error){if(request===playRequest&&wantsPlay){wantsPlay=false;autoplayBlocked=error.name==='NotAllowedError';message.textContent=autoplayBlocked?'Click anywhere to start music':'BGM unavailable';}}
   sync();
  }
  function attemptAutoplay(){if(autoplayAttempted)return;autoplayAttempted=true;startPlayback();}
@@ -345,14 +350,21 @@ paint();
  audio.addEventListener('error',()=>{++playRequest;wantsPlay=false;message.textContent='BGM unavailable — missing or unsupported audio';sync();});
  play.addEventListener('click',()=>{
   autoplayAttempted=true;
-  if(wantsPlay||!audio.paused){++playRequest;wantsPlay=false;audio.pause();message.textContent='';sync();}
+  if(wantsPlay||!audio.paused){++playRequest;wantsPlay=false;autoplayBlocked=false;audio.pause();message.textContent='';sync();}
   else startPlayback();
  });
- stop.addEventListener('click',()=>{autoplayAttempted=true;initialPosition=false;++playRequest;wantsPlay=false;audio.pause();audio.currentTime=0;message.textContent='';sync();});
  mute.addEventListener('click',()=>{audio.muted=!audio.muted;sync();});
+ volume.addEventListener('input',()=>{audio.volume=Number(volume.value)/100;if(audio.volume>0&&audio.muted)audio.muted=false;sync();});
+ // Browsers may require a trusted interaction before playing audible music.
+ function resumeBlocked(event){
+  if(!autoplayBlocked||!event.isTrusted||event.target.closest?.('#bgm-play'))return;
+  startPlayback();
+ }
+ document.addEventListener('click',resumeBlocked);
+ document.addEventListener('keydown',event=>{if(!event.repeat&&(event.key==='Enter'||event.key===' '))resumeBlocked(event);});
  seek.addEventListener('input',()=>{if(validDuration()){initialPosition=false;audio.currentTime=Number(seek.value);sync();}});
  if(!BGM.url.trim()){
-  play.disabled=true;stop.disabled=true;mute.disabled=true;
+  play.disabled=true;mute.disabled=true;volume.disabled=true;
   message.textContent='Audio source not set · Open song on YouTube';
   sync();return;
  }
