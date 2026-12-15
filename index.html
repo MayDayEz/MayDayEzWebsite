@@ -267,22 +267,66 @@ function skyAt(hour){
   return Math.round(a+(b-a)*t).toString(16).padStart(2,'0');
  }).join(''));
 }
-// Keep the landscape and its water reflections together; only the sky moves independently.
-const sceneLayers=Array.from({length:2},()=>document.createElement('canvas'));
+// Keep the terrain fixed above the animated lake, with the same horizontal offset.
+const sceneLayers=Array.from({length:3},()=>document.createElement('canvas'));
 const sceneMotion=matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
 const sceneRoot=document.documentElement;
 let sceneX=0,sceneY=0,sceneTargetX=0,sceneTargetY=0,sceneFrame=0;
+let waterTime=0,waterRipples=[],waterHorizon=0,waterSunlight=true;
+const weatherRoll=Math.random();
+const sceneWeather=weatherRoll<.5?'clear':weatherRoll<.8?'rain':'fog';
+function seedWater(w,h){
+ let seed=8231;
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+ waterRipples=Array.from({length:Math.max(24,Math.min(100,Math.round(w*.18)))},()=>({
+  x:rand()*w,depth:rand(),phase:rand()*Math.PI*2,speed:.55+rand()*.9,length:2+rand()*9
+ }));
+}
+function drawLakeMotion(w,h,waterOffset,skyOffset){
+ if(!waterRipples.length||waterHorizon>=h)return;
+ const horizon=waterHorizon,depth=h-horizon;
+ c.save();c.beginPath();c.rect(0,horizon,w,depth);c.clip();
+ const rain=sceneWeather==='rain';
+ const tint=waterSunlight?'255,231,183':'199,222,255';
+ // Pixel highlights expand into the foreground. They are painted BEFORE the mountains.
+ for(const o of waterRipples){
+  const y=Math.min(h-1,horizon+2+o.depth*Math.max(0,depth-3));
+  const x=((o.x+waterOffset+Math.sin(waterTime*.6*o.speed+o.phase)*(2+o.depth*5))%w+w)%w;
+  const wave=.5+.5*Math.sin(waterTime*1.8*o.speed+o.phase);
+  const alpha=(.055+wave*.20)*(rain?.72:1);
+  const len=Math.max(1,Math.round(o.length*(.5+o.depth*.9)*(rain?.8:1)));
+  c.fillStyle='rgba('+tint+','+alpha.toFixed(3)+')';
+  c.fillRect(Math.floor(x),Math.floor(y),len,1);
+ }
+ // Broken, gently shimmering reflection, aligned with the sun/moon above.
+ if(!rain){
+  const sunX=Math.floor(w*.82)+skyOffset;
+  const strength=sceneWeather==='fog'?.09:waterSunlight?.24:.18;
+  const strips=Math.max(8,Math.min(34,Math.floor(depth/2)));
+  for(let i=0;i<strips;i++){
+   const d=(i+.5)/strips,y=horizon+d*depth;
+   const wave=Math.sin(i*2.35+waterTime*1.45);
+   const length=Math.max(2,Math.round(w*(.009+d*.043)*(.65+.35*(wave+1)/2)));
+   const x=sunX+Math.sin(i*1.42+waterTime*.8)*(2+d*w*.018)-length/2;
+   const alpha=strength*(1-d*.72)*(.55+.45*(wave+1)/2);
+   c.fillStyle='rgba('+tint+','+alpha.toFixed(3)+')';
+   c.fillRect(Math.floor(x),Math.floor(y),length,1);
+  }
+ }
+ c.restore();
+}
 function compositeScene(){
  const w=scene.width,h=scene.height;
  if(!w||!h)return;
  c.clearRect(0,0,w,h);c.imageSmoothingEnabled=false;
+ const skyOffset=Math.round(sceneX*3*w/Math.max(1,innerWidth));
+ const terrainOffset=Math.round(sceneX*8*w/Math.max(1,innerWidth));
  for(let i=0;i<sceneLayers.length;i++){
-  // Horizontal-only parallax keeps the sky gradient and shore on the same horizon.
-  const layer=sceneLayers[i];
-  const px=Math.round(sceneX*(i===0?3:8)*w/Math.max(1,innerWidth));
+  const layer=sceneLayers[i],px=i===0?skyOffset:terrainOffset;
   c.drawImage(layer,px,0);
   if(px>0)c.drawImage(layer,0,0,1,h,0,0,px,h);
   if(px<0)c.drawImage(layer,w-1,0,1,h,w+px,0,-px,h);
+  if(i===1)drawLakeMotion(w,h,terrainOffset,skyOffset);
  }
 }
 function animateScene(){
@@ -321,6 +365,7 @@ function paint(){
  const rand=()=> (seed=seed*16807%2147483647)/2147483647;
  function box(color,x,y,a=1,b=1){target.fillStyle=color;target.fillRect(Math.floor(x),Math.floor(y),Math.ceil(a),Math.ceil(b))}
  const horizon=Math.floor(h*.72), moon=Math.floor(w*.82);
+ waterHorizon=horizon;waterSunlight=sunlight;seedWater(w,h);
  const sky=target.createLinearGradient(0,0,0,h);
  [ [0,night],[.34,blue],[.6,rose],[.72,gold],[.73,rose],[.86,blue],[1,night] ].forEach(([s,col])=>sky.addColorStop(s,col));
  box(sky,0,0,w,h);
@@ -341,12 +386,13 @@ function paint(){
    box('#ffccbd45',x,y,rand()*w*.16+4);
    box('#ffccbd38',x+5,y-2,rand()*w*.07+2,2);
  }
- // Water and all terrain share one anchored layer to preserve their contact.
+ // Water is painted below terrain at the identical horizontal offset.
  target=sceneLayers[1].getContext('2d');
  for(let i=0;i<w*2;i++){
    const t=rand();
    box(i%3?'#ffd1b545':'#22144855',rand()*w,horizon+t*h*.28,rand()*10+1);
  }
+ target=sceneLayers[2].getContext('2d');
  for(let k=0;k<3;k++){
    let noise=0;
    for(let x=0;x<w;x++){
@@ -758,6 +804,36 @@ paint();
  if(!ctx)return;
  const root=document.documentElement;
  let frame=0,last=0,mode='',items=[],elapsed=0;
+ let weatherDrops=[],weatherMist=null;
+ function seedWeather(w,h){
+  const count=sceneWeather==='rain'?Math.min(mouse.matches?140:65,Math.max(24,Math.round(w*.22))):0;
+  weatherDrops=Array.from({length:count},()=>({x:random(0,w),y:random(-h,h),speed:random(65,120),length:random(2,5)}));
+  weatherMist=ctx.createLinearGradient(0,0,0,h);
+  weatherMist.addColorStop(0,'rgba(214,209,236,0)');
+  weatherMist.addColorStop(.48,'rgba(214,209,236,.04)');
+  weatherMist.addColorStop(.73,'rgba(214,209,236,.19)');
+  weatherMist.addColorStop(.90,'rgba(214,209,236,.08)');
+  weatherMist.addColorStop(1,'rgba(214,209,236,0)');
+ }
+ function drawWeather(w,h,dt){
+  if(sceneWeather==='clear')return;
+  if(sceneWeather==='rain'){
+   ctx.fillStyle='rgba(34,43,76,.10)';ctx.fillRect(0,0,w,h);
+   ctx.fillStyle='rgba(180,207,240,.38)';
+   for(const drop of weatherDrops){
+    drop.y+=drop.speed*dt;drop.x-=drop.speed*.19*dt;
+    if(drop.y>h+5||drop.x< -5){drop.x=random(0,w+10);drop.y=random(-25,-5);}
+    for(let i=0;i<Math.ceil(drop.length);i++)ctx.fillRect(Math.floor(drop.x-i*.24),Math.floor(drop.y+i),1,1);
+   }
+  }else if(weatherMist){
+   ctx.fillStyle=weatherMist;ctx.fillRect(0,0,w,h);
+   for(let i=0;i<4;i++){
+    const x=(elapsed*(2+i*.4)+i*w*.32)%(w+w*.35)-w*.35;
+    ctx.fillStyle='rgba(227,216,245,.045)';
+    ctx.fillRect(Math.floor(x),Math.floor(h*(.57+i*.055)),Math.ceil(w*.35),Math.max(2,Math.ceil(h*.014)));
+   }
+  }
+ }
  const random=(a,b)=>a+Math.random()*(b-a);
  function period(){const h=new Date().getHours();return h>=5&&h<9?'morning':h>=9&&h<15?'day':h>=15&&h<19?'evening':'night';}
  function seed(w,h){
@@ -776,7 +852,8 @@ paint();
   if(last&&t-last<interval)return;
   const dt=last?Math.min((t-last)/1000,.15):0;last=t;elapsed+=dt;
   const w=base.width,h=base.height,p=period();
-  if(w!==layer.width||h!==layer.height||p!==mode){layer.width=w;layer.height=h;mode=p;seed(w,h);elapsed=0;}
+  if(w!==layer.width||h!==layer.height||p!==mode){layer.width=w;layer.height=h;mode=p;seed(w,h);seedWeather(w,h);elapsed=0;}
+  waterTime+=dt;compositeScene();
   ctx.clearRect(0,0,w,h);
   for(const o of items){
    const phase=elapsed*o.speed+o.phase;
@@ -803,13 +880,14 @@ paint();
     else pixel('rgba(255,245,223,'+(alpha*.62)+')',x,y);
    }
   }
-  if(mode==='night'){
+  if(mode==='night'&&sceneWeather!=='rain'){
    const progress=elapsed%19;
    if(progress<1.5){
     const x=w*(.74-progress*.21),y=h*(.06+progress*.13);
     for(let j=0;j<9;j++)pixel('rgba(255,244,213,'+((1-j/10)*.8)+')',x+j,y-j*.5);
    }
   }
+  drawWeather(w,h,dt);
  }
  function restart(){
   if(frame)cancelAnimationFrame(frame);frame=0;last=0;
