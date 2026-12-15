@@ -285,11 +285,11 @@ function skyAt(hour){
   return Math.round(a+(b-a)*t).toString(16).padStart(2,'0');
  }).join(''));
 }
-// Keep the terrain fixed above the animated lake, with the same horizontal offset.
+// Preserve the landscape as a single horizontal camera movement.
 const sceneLayers=Array.from({length:3},()=>document.createElement('canvas'));
 const sceneMotion=matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
 const sceneRoot=document.documentElement;
-let sceneX=0,sceneY=0,sceneTargetX=0,sceneTargetY=0,sceneFrame=0;
+let sceneX=0,sceneTargetX=0,sceneFrame=0;
 let waterTime=0,waterRipples=[],waterHorizon=0,waterSunlight=true;
 function seedWater(w,h){
  let seed=8231;
@@ -330,40 +330,43 @@ function drawLakeMotion(w,h,waterOffset,skyOffset){
  }
  c.restore();
 }
+// One shared horizontal offset for sky, water, mountains and ambient particles.
+const ambientSceneLayer=document.getElementById('ambient');
 function compositeScene(){
  const w=scene.width,h=scene.height;
  if(!w||!h)return;
+ const displayWidth=Math.max(1,scene.clientWidth||innerWidth);
+ const px=Math.round(sceneX*8*w/displayWidth);
  c.clearRect(0,0,w,h);c.imageSmoothingEnabled=false;
- const skyOffset=Math.round(sceneX*3*w/Math.max(1,innerWidth));
- const terrainOffset=Math.round(sceneX*8*w/Math.max(1,innerWidth));
  for(let i=0;i<sceneLayers.length;i++){
-  const layer=sceneLayers[i],px=i===0?skyOffset:terrainOffset;
+  const layer=sceneLayers[i];
   c.drawImage(layer,px,0);
   if(px>0)c.drawImage(layer,0,0,1,h,0,0,px,h);
   if(px<0)c.drawImage(layer,w-1,0,1,h,w+px,0,-px,h);
-  if(i===1)drawLakeMotion(w,h,terrainOffset,skyOffset);
+  if(i===1)drawLakeMotion(w,h,px,px);
  }
+ // Shift the transparent ambient canvas in the same frame and by the same displayed pixels.
+ if(ambientSceneLayer)ambientSceneLayer.style.transform='translateX('+(px*displayWidth/w)+'px)';
 }
 function animateScene(){
  sceneFrame=0;
  if(document.hidden||!sceneMotion.matches||sceneRoot.classList.contains('entry-pending'))return;
- sceneX+=(sceneTargetX-sceneX)*.14;sceneY+=(sceneTargetY-sceneY)*.14;
- if(Math.abs(sceneTargetX-sceneX)<.002&&Math.abs(sceneTargetY-sceneY)<.002){sceneX=sceneTargetX;sceneY=sceneTargetY;}
+ sceneX+=(sceneTargetX-sceneX)*.14;
+ if(Math.abs(sceneTargetX-sceneX)<.002)sceneX=sceneTargetX;
  compositeScene();
- if(sceneX!==sceneTargetX||sceneY!==sceneTargetY)sceneFrame=requestAnimationFrame(animateScene);
+ if(sceneX!==sceneTargetX)sceneFrame=requestAnimationFrame(animateScene);
 }
 function queueScene(){if(!sceneFrame&&!document.hidden&&sceneMotion.matches&&!sceneRoot.classList.contains('entry-pending'))sceneFrame=requestAnimationFrame(animateScene);}
 function centerScene(immediate=false){
- sceneTargetX=0;sceneTargetY=0;
+ sceneTargetX=0;
  if(immediate){
   if(sceneFrame)cancelAnimationFrame(sceneFrame);
-  sceneFrame=0;sceneX=0;sceneY=0;compositeScene();
+  sceneFrame=0;sceneX=0;compositeScene();
  }else queueScene();
 }
 window.addEventListener('pointermove',e=>{
  if(!sceneMotion.matches||document.hidden||sceneRoot.classList.contains('entry-pending')||e.pointerType!=='mouse')return;
- sceneTargetX=Math.max(-1,Math.min(1,e.clientX/Math.max(1,innerWidth)*2-1));
- sceneTargetY=Math.max(-1,Math.min(1,e.clientY/Math.max(1,innerHeight)*2-1));queueScene();
+ sceneTargetX=Math.max(-1,Math.min(1,e.clientX/Math.max(1,innerWidth)*2-1));queueScene();
 },{passive:true});
 document.documentElement.addEventListener('pointerleave',()=>centerScene());
 window.addEventListener('blur',()=>centerScene(true));
