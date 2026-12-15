@@ -183,11 +183,17 @@ html:not(.entry-pending) main.is-idle{opacity:.08;pointer-events:none}
 #exit-veil{position:fixed;inset:0;z-index:1001;background:#100d25;opacity:0;pointer-events:none;transition:opacity .35s ease}
 #exit-veil.is-leaving{opacity:1;pointer-events:auto}
 @media(prefers-reduced-motion:reduce){#exit-veil{transition:none}}
+
+/* Subtle music-reactive edge light; no input interception. */
+#screen-edge-glow{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;box-shadow:inset 0 0 42px 8px #c6a2ff,inset 0 0 12px #ffe5c4;transition:opacity .12s linear}
+html.entry-pending #screen-edge-glow{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#screen-edge-glow{display:none;transition:none}}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div id="audio-glow" aria-hidden="true"></div>
 <canvas id="ambient" aria-hidden="true"></canvas>
 <canvas id="bgm-visualizer" aria-hidden="true" width="1" height="1" hidden></canvas>
+<div id="screen-edge-glow" aria-hidden="true"></div>
 
 
 <main inert tabindex="-1">
@@ -301,6 +307,28 @@ const sceneMotion=matchMedia('(prefers-reduced-motion: no-preference) and (hover
 const sceneRoot=document.documentElement;
 let sceneX=0,sceneTargetX=0,sceneFrame=0;
 let waterTime=0,waterRipples=[],waterHorizon=0,waterSunlight=true;
+ // Adaptive effect budget: use measured frame delivery, not device fingerprinting.
+ let effectQuality=0,effectWindowStart=0,effectLastFrame=0,effectFrames=0,effectGapSum=0,effectWork=0,effectDraws=0,effectHealthy=0;
+ const effectBudgets=[
+  {ambient:40,mobile:80,visual:30,scale:2,half:64,stride:1,particles:1},
+  {ambient:60,mobile:100,visual:45,scale:3,half:48,stride:2,particles:.75},
+  {ambient:100,mobile:125,visual:65,scale:4,half:32,stride:3,particles:.5}
+ ];
+ function effectBudget(){return effectBudgets[effectQuality];}
+ function resetEffectSample(){effectWindowStart=0;effectLastFrame=0;effectFrames=0;effectGapSum=0;effectWork=0;effectDraws=0;effectHealthy=0;}
+ function sampleEffectFrame(t){
+  if(!effectWindowStart){effectWindowStart=t;effectLastFrame=t;return;}
+  const gap=t-effectLastFrame;effectLastFrame=t;
+  if(gap>500){resetEffectSample();return;}
+  effectFrames++;effectGapSum+=gap;
+  if(t-effectWindowStart<2400)return;
+  const avg=effectGapSum/Math.max(1,effectFrames),work=effectWork/Math.max(1,effectDraws);
+  if(avg>27||work>13){effectQuality=Math.min(2,effectQuality+1);effectHealthy=0;}
+  else if(avg<21&&work<7){effectHealthy++;if(effectHealthy>=4){effectQuality=Math.max(0,effectQuality-1);effectHealthy=0;}}
+  else effectHealthy=0;
+  effectWindowStart=t;effectFrames=0;effectGapSum=0;effectWork=0;effectDraws=0;
+ }
+
 function seedWater(w,h){
  let seed=8231;
  const rand=()=> (seed=seed*16807%2147483647)/2147483647;
@@ -680,11 +708,49 @@ paint();
  otherDeck.volume=audio.volume;otherDeck.muted=audio.muted;
 
  // Full-width real-frequency spectrum. The ordinary music icon stays visible.
- const visualizer=el('bgm-visualizer');
+ const visualizer=el('bgm-visualizer'),edgeGlow=el('screen-edge-glow');
  const vc=visualizer.getContext('2d');
  const visualMotion=matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
  let audioContext=null, analyser=null, spectrum=null, visualFrame=0, visualLast=0, visualStarting=false;
- let barLevels=[], bands=[], gradient=null;
+ let barLevels=[],peakLevels=[],peakHold=[],bands=[],gradient=null,visualThemeMinute=-1;
+ // Playback envelope is independent of both the user's volume and the deck crossfade.
+ let masterGain=null,pausePending=false,pauseFadeTimer=0,masterRamp=null;
+ function fadeMaster(value,seconds){
+  if(!masterGain||!audioContext||audioContext.state!=='running')return false;
+  const now=audioContext.currentTime,g=masterGain.gain;
+  let from=g.value;
+  if(masterRamp){const p=Math.max(0,Math.min(1,(now-masterRamp.start)/Math.max(.001,masterRamp.duration)));from=masterRamp.from+(masterRamp.to-masterRamp.from)*p;}
+  g.cancelScheduledValues(now);g.setValueAtTime(from,now);
+  if(seconds>0)g.linearRampToValueAtTime(value,now+seconds);else g.setValueAtTime(value,now);
+  masterRamp={from,to:value,start:now,duration:seconds};
+  return true;
+ }
+ function cancelPauseFade(){if(pauseFadeTimer)clearTimeout(pauseFadeTimer);pauseFadeTimer=0;pausePending=false;}
+ function finishPause(){
+  cancelPauseFade();if(wantsPlay)return;
+  fadeMaster(0,0);stopOverlapTimer();audio.pause();sync();refreshVisualizer();
+ }
+ function pausePlayback(){
+  ++playRequest;wantsPlay=false;message.textContent='';cancelPauseFade();
+  pausePending=true;freezeVisualizer();sync();
+  if(!audio.paused&&!audio.muted&&audio.volume>0&&fadeMaster(0,.22)){
+   pauseFadeTimer=setTimeout(finishPause,235);
+  }else finishPause();
+ }
+
+ function updateSpectrumGradient(){
+  const now=new Date(),minute=now.getHours()*60+now.getMinutes();
+  if(gradient&&visualThemeMinute===minute)return;
+  visualThemeMinute=minute;
+  const [night,blue,rose,gold]=skyAt(minute/60);
+  const rgba=(hex,alpha)=>'rgba('+[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(',')+','+alpha+')';
+  gradient=vc.createLinearGradient(0,visualizer.height,0,0);
+  gradient.addColorStop(0,rgba(blue,.34));
+  gradient.addColorStop(.38,rgba(rose,.73));
+  gradient.addColorStop(.78,rgba(gold,.88));
+  gradient.addColorStop(1,'rgba(255,243,221,.95)');
+ }
+
  const audioGlow=el('audio-glow');
  let audioLight=0,visualHasFrame=false;
  function freezeVisualizer(){
@@ -692,22 +758,23 @@ paint();
   visualFrame=0;visualLast=0;
   // Preserve the last painted spectrum and its smoothed bar levels on pause.
   // Only the separate audio-reactive lighting returns to rest.
-  audioLight=0;audioGlow.style.opacity='0';
+  audioLight=0;audioGlow.style.opacity='0';edgeGlow.style.opacity='0';
   document.querySelector('main').style.removeProperty('--bass-pulse');
  }
  function stopVisualizer(){
   freezeVisualizer();
-  visualizer.hidden=true;visualHasFrame=false;barLevels.fill(0);
+  visualizer.hidden=true;visualHasFrame=false;barLevels.fill(0);peakLevels.fill(0);peakHold.fill(0);
   if(vc)vc.clearRect(0,0,visualizer.width,visualizer.height);
  }
  function resizeVisualizer(){
-  const w=Math.max(1,Math.ceil(visualizer.clientWidth/2));
-  const h=Math.max(1,Math.ceil(visualizer.clientHeight/2));
+  const budget=effectBudget();
+  const w=Math.max(1,Math.ceil(visualizer.clientWidth/budget.scale));
+  const h=Math.max(1,Math.ceil(visualizer.clientHeight/budget.scale));
   if(visualizer.width===w&&visualizer.height===h&&bands.length)return;
   visualizer.width=w;visualizer.height=h;
   // Symmetrical spectrum: low frequencies near the middle, high at the edges.
-  const half=Math.max(12,Math.min(64,Math.floor(visualizer.clientWidth/30)));
-  barLevels=new Array(half).fill(0);
+  const half=Math.max(12,Math.min(budget.half,Math.floor(visualizer.clientWidth/30)));
+  barLevels=new Array(half).fill(0);peakLevels=new Array(half).fill(0);peakHold=new Array(half).fill(0);
   const hzPerBin=audioContext.sampleRate/analyser.fftSize;
   const maxHz=Math.min(16000,audioContext.sampleRate*.45);
   bands=Array.from({length:half},(_,i)=>{
@@ -716,18 +783,14 @@ paint();
    const to=Math.min(spectrum.length,Math.max(from+1,Math.ceil(hi/hzPerBin)));
    return [from,to];
   });
-  gradient=vc.createLinearGradient(0,h,0,0);
-  gradient.addColorStop(0,'rgba(128,75,216,.30)');
-  gradient.addColorStop(.38,'rgba(185,117,244,.70)');
-  gradient.addColorStop(.78,'rgba(239,164,226,.84)');
-  gradient.addColorStop(1,'rgba(255,233,204,.94)');
+  gradient=null;updateSpectrumGradient();
  }
  function drawVisualizer(t){
   visualFrame=0;
   if(!analyser||!visualMotion.matches||document.hidden||audio.paused||audio.ended||audio.error||audio.muted||audio.volume===0||audioContext.state!=='running'){refreshVisualizer();return;}
-  if(t-visualLast>=30){
+  if(t-visualLast>=effectBudget().visual){
    const dt=visualLast?Math.min(100,t-visualLast):33;
-   visualLast=t;resizeVisualizer();analyser.getByteFrequencyData(spectrum);
+   visualLast=t;resizeVisualizer();updateSpectrumGradient();analyser.getByteFrequencyData(spectrum);
    const binHz=audioContext.sampleRate/analyser.fftSize;
    const bassFrom=Math.max(1,Math.floor(55/binHz)),bassTo=Math.min(spectrum.length,Math.max(bassFrom+1,Math.ceil(240/binHz)));
    let bass=0;for(let j=bassFrom;j<bassTo;j++)bass+=spectrum[j]*spectrum[j];
@@ -735,6 +798,7 @@ paint();
    const lightTarget=Math.max(0,(bassLevel-.18)/.82)*.32;
    audioLight+=(lightTarget-audioLight)*(1-Math.exp(-dt/220));
    audioGlow.style.opacity=audioLight.toFixed(3);
+   edgeGlow.style.opacity=(audioLight*.85).toFixed(3);
    document.querySelector('main').style.setProperty('--bass-pulse',(audioLight*.95).toFixed(3));
    const w=visualizer.width,h=visualizer.height,count=bands.length*2,step=w/count;
    vc.clearRect(0,0,w,h);
@@ -745,6 +809,8 @@ paint();
     const target=Math.pow(Math.max(0,(raw-.12)/.88),1.65);
     const rate=1-Math.exp(-dt/(target>barLevels[i]?55:180));
     barLevels[i]+=(target-barLevels[i])*rate;
+    if(barLevels[i]>=peakLevels[i]){peakLevels[i]=barLevels[i];peakHold[i]=t+220;}
+    else if(t>peakHold[i])peakLevels[i]=Math.max(barLevels[i],peakLevels[i]-dt*.00055);
    }
    vc.fillStyle=gradient;
    for(let i=0;i<count;i++){
@@ -761,13 +827,21 @@ paint();
     const x=Math.floor(i*step)+1,bw=Math.max(1,Math.floor((i+1)*step)-x-1);
     vc.fillRect(x,h-bh,bw,1);
    }
+   vc.fillStyle='rgba(255,248,231,.86)';
+   for(let i=0;i<count;i++){
+    const k=i<bands.length?bands.length-1-i:i-bands.length;
+    const bh=Math.round(h*.98*barLevels[k]),ph=Math.round(h*.98*peakLevels[k]);
+    if(ph<3||ph<=bh+1)continue;
+    const x=Math.floor(i*step)+1,bw=Math.max(1,Math.floor((i+1)*step)-x-1);
+    vc.fillRect(x,Math.max(0,h-ph-1),bw,1);
+   }
    visualHasFrame=true;
   }
   visualFrame=requestAnimationFrame(drawVisualizer);
  }
  function refreshVisualizer(){
   if(!vc||!analyser||!visualMotion.matches||audio.ended||audio.error||audio.muted||audio.volume===0){stopVisualizer();return;}
-  if(audio.paused){
+  if(audio.paused||pausePending||!wantsPlay){
    freezeVisualizer();
    visualizer.hidden=!visualHasFrame;
    return;
@@ -792,31 +866,34 @@ paint();
     const data=new Uint8Array(meter.frequencyBinCount);
     // Each deck feeds a gain stage; the analyser receives the same mixed audio as the listener.
     const source=audioContext.createMediaElementSource(audio);
+    masterGain=audioContext.createGain();masterGain.gain.value=0;masterRamp=null;
+    masterGain.connect(audioContext.destination);masterGain.connect(meter);
     const primaryGain=audioContext.createGain();primaryGain.gain.value=1;
-    source.connect(primaryGain);primaryGain.connect(audioContext.destination);primaryGain.connect(meter);
+    source.connect(primaryGain);primaryGain.connect(masterGain);
     deckGains.set(audio,primaryGain);
     analyser=meter;spectrum=data;
     try{
      const standby=decks.find(d=>d!==audio);
      const secondaryGain=audioContext.createGain();secondaryGain.gain.value=0;
      const secondarySource=audioContext.createMediaElementSource(standby);
-     secondarySource.connect(secondaryGain);secondaryGain.connect(audioContext.destination);secondaryGain.connect(meter);
+     secondarySource.connect(secondaryGain);secondaryGain.connect(masterGain);
      deckGains.set(standby,secondaryGain);
     }catch{crossfadeDisabled=true;}
     audioContext.addEventListener('statechange',refreshVisualizer);
    }
+   if(wantsPlay&&!pausePending)fadeMaster(1,.28);
    refreshVisualizer();
   }catch{/* Unsupported analysis must not prevent ordinary playback. */}
   finally{visualStarting=false;}
  }
  for(const event of ['playing','pause','ended','error','volumechange'])onActive(event,refreshVisualizer);
- document.addEventListener('visibilitychange',refreshVisualizer);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&pausePending)finishPause();refreshVisualizer();});
  visualMotion.addEventListener('change',refreshVisualizer);
  let initialPosition=true, wantsPlay=false, playRequest=0;
  const format=t=>{const n=Math.floor(Math.max(0,Number.isFinite(t)?t:0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
  const validDuration=()=>Number.isFinite(audio.duration)&&audio.duration>0;
  function sync(){
-  const playing=!audio.paused&&!audio.ended&&!audio.error;
+  const playing=wantsPlay&&!audio.paused&&!audio.ended&&!audio.error;
   play.dataset.playing=String(playing);play.title=playing?'Pause':'Play';play.setAttribute('aria-label',play.title);
   mute.setAttribute('aria-pressed',String(audio.muted));mute.title=audio.muted?'Unmute':'Mute';mute.setAttribute('aria-label',mute.title);
   const level=Math.round(audio.volume*100);
@@ -833,10 +910,10 @@ paint();
   audio.currentTime=BGM.hookStart<audio.duration?Math.max(0,BGM.hookStart):0;
  }
  async function startPlayback(){
-  const request=++playRequest;wantsPlay=true;message.textContent='';
+  const request=++playRequest;cancelPauseFade();wantsPlay=true;message.textContent='';
   if(audio.error)audio.load();
   initializePosition();
-  try{const playback=audio.play();void prepareVisualizer();await playback;if(request===playRequest&&wantsPlay){message.textContent='';closeEntry();}}
+  try{const playback=audio.play();void prepareVisualizer();await playback;if(request===playRequest&&wantsPlay){message.textContent='';startOverlapTimer();refreshVisualizer();closeEntry();}}
   catch(error){if(request===playRequest&&wantsPlay){wantsPlay=false;message.textContent=error.name==='NotAllowedError'?'Press Play to start music':'BGM unavailable';}}
   sync();
  }
@@ -852,8 +929,7 @@ paint();
  onActive('pause',()=>{if(!audio.ended&&!crossfade?.started){wantsPlay=false;stopOverlapTimer();sync();}else if(!wantsPlay)stopOverlapTimer();});
  onActive('error',()=>{++playRequest;wantsPlay=false;stopOverlapTimer();message.textContent='BGM unavailable — missing or unsupported audio';sync();});
  play.addEventListener('click',()=>{
-  if(wantsPlay||!audio.paused){++playRequest;wantsPlay=false;stopOverlapTimer();audio.pause();message.textContent='';sync();}
-  else startPlayback();
+  if(wantsPlay)pausePlayback();else startPlayback();
  });
  const volumeControl=el('bgm-volume-control');
  const touchVolume=matchMedia('(hover: none), (pointer: coarse)');
@@ -990,7 +1066,7 @@ paint();
  ];
  function drawNightSky(w,h){
   // Two slow, translucent aurora ribbons; keep all light above the mountains.
-  const step=mouse.matches?3:5;
+  const step=(mouse.matches?3:5)*effectBudget().stride;
   for(let band=0;band<2;band++){
    const rgb=band?'177,139,255':'104,231,198';
    const start=w*(band?.22:.06),end=w*(band?.94:.86),width=end-start;
@@ -1025,15 +1101,17 @@ paint();
   frame=0;
   if(!motion.matches||document.hidden||root.classList.contains('entry-pending')){ctx.clearRect(0,0,layer.width,layer.height);last=0;return;}
   frame=requestAnimationFrame(draw);
-  const interval=mouse.matches?40:80;
+  sampleEffectFrame(t);
+  const budget=effectBudget(),interval=mouse.matches?budget.ambient:budget.mobile;
   if(last&&t-last<interval)return;
+  const workStart=performance.now();
   const dt=last?Math.min((t-last)/1000,.15):0;last=t;elapsed+=dt;
   const w=base.width,h=base.height,p=period();
   if(w!==layer.width||h!==layer.height||p!==mode){layer.width=w;layer.height=h;mode=p;seed(w,h);elapsed=0;}
   waterTime+=dt;compositeScene();
   ctx.clearRect(0,0,w,h);
   if(mode==='night')drawNightSky(w,h);
-  for(const o of items){
+  for(const o of items.slice(0,Math.ceil(items.length*budget.particles))){
    const phase=elapsed*o.speed+o.phase;
    if(mode==='morning'){
     o.x+=dt*8*o.speed;if(o.x>w+20)o.x=-20;
@@ -1065,9 +1143,10 @@ paint();
     for(let j=0;j<9;j++)pixel('rgba(255,244,213,'+((1-j/10)*.8)+')',x+j,y-j*.5);
    }
   }
+  effectWork+=performance.now()-workStart;effectDraws++;
  }
  function restart(){
-  if(frame)cancelAnimationFrame(frame);frame=0;last=0;
+  if(frame)cancelAnimationFrame(frame);frame=0;last=0;resetEffectSample();
   ctx.clearRect(0,0,layer.width,layer.height);
   if(motion.matches&&!document.hidden&&!root.classList.contains('entry-pending'))frame=requestAnimationFrame(draw);
  }
