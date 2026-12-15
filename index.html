@@ -141,8 +141,25 @@ html.entry-pending #bgm-visualizer{opacity:0}
  .countdown:active,nav a:active,.bgm-player:active:not(:has(button:active,input:active,a:active)){transform:perspective(850px) translateY(2px) scale(.99)}
 }
 @media(prefers-reduced-motion:reduce){#ambient{display:none}html.entry-pending.entry-exiting #ambient{animation:none}}
+
+/* Layered scenery, soft music-driven light and the deadline finale. */
+#audio-glow{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 74%,#ffd2aa65 0%,#eaa5ff3a 32%,transparent 70%);transition:opacity .16s linear}
+html.entry-pending #audio-glow{visibility:hidden}
+.countdown-finale{margin:10px 0 0;font:italic 15px/1.4 Georgia,serif;color:#ffe6bf}
+.countdown-finale[hidden]{display:none!important}
+.countdown.is-complete{border-color:#e7d5ffb0}
+.countdown.is-complete .countdown-fill{background:linear-gradient(90deg,#c6a2ff,#ffe6bf)}
+.countdown.is-complete::after{content:"";position:absolute;inset:-2px;border:2px solid #ffe6bf;border-radius:inherit;opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.entry-pending) .countdown.is-complete::after{animation:deadline-halo 2.4s ease-out both}
+ html:not(.entry-pending) .countdown.is-complete .countdown-finale{animation:deadline-message .9s ease-out both}
+}
+@keyframes deadline-halo{0%{opacity:0;transform:scale(1)}20%{opacity:.8}100%{opacity:0;transform:scale(1.07)}}
+@keyframes deadline-message{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#audio-glow{display:none;transition:none}}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
+<div id="audio-glow" aria-hidden="true"></div>
 <canvas id="ambient" aria-hidden="true"></canvas>
 <canvas id="bgm-visualizer" aria-hidden="true" width="1" height="1" hidden></canvas>
 
@@ -181,6 +198,7 @@ html.entry-pending #bgm-visualizer{opacity:0}
  </div>
  <div class="countdown-track" aria-hidden="true"><div class="countdown-fill" id="cd-progress"></div></div>
  <p class="countdown-elapsed" id="cd-elapsed">-- / 30 days elapsed</p>
+ <p class="countdown-finale" id="cd-finale" hidden>Time to decide.</p>
 </section>
 <nav aria-label="ช่องทางติดตาม">
 <a href="https://www.twitch.tv/maydayez" target="_blank" rel="noopener noreferrer">
@@ -213,6 +231,9 @@ function updateCountdown(){
  document.getElementById('cd-progress').style.width=(progress*100)+'%';
  const elapsedDays=Math.floor(Math.max(0,Math.min(countdownDuration,now-countdownStart))/86400000);
  document.getElementById('cd-elapsed').textContent=elapsedDays+' / 30 days elapsed';
+ const complete=now>=countdownEnd;
+ document.querySelector('.countdown').classList.toggle('is-complete',complete);
+ document.getElementById('cd-finale').hidden=!complete;
 }
 updateCountdown();
 setInterval(updateCountdown,1000);
@@ -246,17 +267,64 @@ function skyAt(hour){
   return Math.round(a+(b-a)*t).toString(16).padStart(2,'0');
  }).join(''));
 }
+// Cache the original scene as four layers; only composite while the mouse moves.
+const sceneLayers=Array.from({length:4},()=>document.createElement('canvas'));
+const sceneMotion=matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
+const sceneRoot=document.documentElement;
+let sceneX=0,sceneY=0,sceneTargetX=0,sceneTargetY=0,sceneFrame=0;
+function compositeScene(){
+ const w=scene.width,h=scene.height;
+ if(!w||!h)return;
+ c.clearRect(0,0,w,h);c.imageSmoothingEnabled=false;
+ for(let i=0;i<sceneLayers.length;i++){
+  const depth=[.15,.32,.65,1][i];
+  const px=sceneX*depth*16*w/Math.max(1,innerWidth);
+  const py=sceneY*depth*9*h/Math.max(1,innerHeight);
+  if(Math.abs(px)<.015&&Math.abs(py)<.015)c.drawImage(sceneLayers[i],0,0);
+  else {
+   // Clamp the sampling window inside the layer: no exposed edges.
+   const mx=Math.abs(px),my=Math.abs(py);
+   c.drawImage(sceneLayers[i],mx-px,my-py,w-2*mx,h-2*my,0,0,w,h);
+  }
+ }
+}
+function animateScene(){
+ sceneFrame=0;
+ if(document.hidden||!sceneMotion.matches||sceneRoot.classList.contains('entry-pending'))return;
+ sceneX+=(sceneTargetX-sceneX)*.14;sceneY+=(sceneTargetY-sceneY)*.14;
+ if(Math.abs(sceneTargetX-sceneX)<.002&&Math.abs(sceneTargetY-sceneY)<.002){sceneX=sceneTargetX;sceneY=sceneTargetY;}
+ compositeScene();
+ if(sceneX!==sceneTargetX||sceneY!==sceneTargetY)sceneFrame=requestAnimationFrame(animateScene);
+}
+function queueScene(){if(!sceneFrame&&!document.hidden&&sceneMotion.matches&&!sceneRoot.classList.contains('entry-pending'))sceneFrame=requestAnimationFrame(animateScene);}
+function centerScene(immediate=false){
+ sceneTargetX=0;sceneTargetY=0;
+ if(immediate){
+  if(sceneFrame)cancelAnimationFrame(sceneFrame);
+  sceneFrame=0;sceneX=0;sceneY=0;compositeScene();
+ }else queueScene();
+}
+window.addEventListener('pointermove',e=>{
+ if(!sceneMotion.matches||document.hidden||sceneRoot.classList.contains('entry-pending')||e.pointerType!=='mouse')return;
+ sceneTargetX=Math.max(-1,Math.min(1,e.clientX/Math.max(1,innerWidth)*2-1));
+ sceneTargetY=Math.max(-1,Math.min(1,e.clientY/Math.max(1,innerHeight)*2-1));queueScene();
+},{passive:true});
+document.documentElement.addEventListener('pointerleave',()=>centerScene());
+window.addEventListener('blur',()=>centerScene(true));
+sceneMotion.addEventListener('change',()=>centerScene(true));
 function paint(){
  const scale=Math.max(2,Math.round(innerHeight/270));
  const w=scene.width=Math.ceil(innerWidth/scale), h=scene.height=Math.ceil(innerHeight/scale);
+ for(const layer of sceneLayers){layer.width=w;layer.height=h;}
+ let target=sceneLayers[0].getContext('2d');
  const now=new Date(),hour=now.getHours()+now.getMinutes()/60;
  const sunlight=hour>=6&&hour<18;
  const [night,blue,rose,gold,far,mid,dark]=skyAt(hour);
  let seed=412;
  const rand=()=> (seed=seed*16807%2147483647)/2147483647;
- function box(color,x,y,a=1,b=1){c.fillStyle=color;c.fillRect(Math.floor(x),Math.floor(y),Math.ceil(a),Math.ceil(b))}
+ function box(color,x,y,a=1,b=1){target.fillStyle=color;target.fillRect(Math.floor(x),Math.floor(y),Math.ceil(a),Math.ceil(b))}
  const horizon=Math.floor(h*.72), moon=Math.floor(w*.82);
- const sky=c.createLinearGradient(0,0,0,h);
+ const sky=target.createLinearGradient(0,0,0,h);
  [ [0,night],[.34,blue],[.6,rose],[.72,gold],[.73,rose],[.86,blue],[1,night] ].forEach(([s,col])=>sky.addColorStop(s,col));
  box(sky,0,0,w,h);
  for(let i=0;i<w*h/360;i++){
@@ -281,6 +349,7 @@ function paint(){
    box(i%3?'#ffd1b545':'#22144855',rand()*w,horizon+t*h*.28,rand()*10+1);
  }
  for(let k=0;k<3;k++){
+   target=sceneLayers[k+1].getContext('2d');
    let noise=0;
    for(let x=0;x<w;x++){
      noise=noise*.93+rand()*2-1;
@@ -297,8 +366,11 @@ function paint(){
      }
    }
  }
+ compositeScene();
 }
-setInterval(paint,60000); document.addEventListener('visibilitychange',paint); addEventListener('resize',paint);
+setInterval(()=>{if(!document.hidden)paint();},60000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)centerScene(true);else paint();});
+addEventListener('resize',()=>{centerScene(true);paint();});
 paint();
 
 // Discord presence: public Lanyard API. No credentials are embedded.
@@ -432,9 +504,12 @@ paint();
  const visualMotion=matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
  let audioContext=null, analyser=null, spectrum=null, visualFrame=0, visualLast=0, visualStarting=false;
  let barLevels=[], bands=[], gradient=null;
+ const audioGlow=el('audio-glow');
+ let audioLight=0;
  function stopVisualizer(){
   if(visualFrame)cancelAnimationFrame(visualFrame);
   visualFrame=0;visualLast=0;visualizer.hidden=true;barLevels.fill(0);
+  audioLight=0;audioGlow.style.opacity='0';
   if(vc)vc.clearRect(0,0,visualizer.width,visualizer.height);
  }
  function resizeVisualizer(){
@@ -465,6 +540,13 @@ paint();
   if(t-visualLast>=30){
    const dt=visualLast?Math.min(100,t-visualLast):33;
    visualLast=t;resizeVisualizer();analyser.getByteFrequencyData(spectrum);
+   const binHz=audioContext.sampleRate/analyser.fftSize;
+   const bassFrom=Math.max(1,Math.floor(55/binHz)),bassTo=Math.min(spectrum.length,Math.max(bassFrom+1,Math.ceil(240/binHz)));
+   let bass=0;for(let j=bassFrom;j<bassTo;j++)bass+=spectrum[j]*spectrum[j];
+   const bassLevel=Math.sqrt(bass/(bassTo-bassFrom))/255;
+   const lightTarget=Math.max(0,(bassLevel-.18)/.82)*.32;
+   audioLight+=(lightTarget-audioLight)*(1-Math.exp(-dt/220));
+   audioGlow.style.opacity=audioLight.toFixed(3);
    const w=visualizer.width,h=visualizer.height,count=bands.length*2,step=w/count;
    vc.clearRect(0,0,w,h);
    for(let i=0;i<bands.length;i++){
