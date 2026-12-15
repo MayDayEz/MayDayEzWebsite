@@ -686,12 +686,18 @@ paint();
  let audioContext=null, analyser=null, spectrum=null, visualFrame=0, visualLast=0, visualStarting=false;
  let barLevels=[], bands=[], gradient=null;
  const audioGlow=el('audio-glow');
- let audioLight=0;
- function stopVisualizer(){
+ let audioLight=0,visualHasFrame=false;
+ function freezeVisualizer(){
   if(visualFrame)cancelAnimationFrame(visualFrame);
-  visualFrame=0;visualLast=0;visualizer.hidden=true;barLevels.fill(0);
+  visualFrame=0;visualLast=0;
+  // Preserve the last painted spectrum and its smoothed bar levels on pause.
+  // Only the separate audio-reactive lighting returns to rest.
   audioLight=0;audioGlow.style.opacity='0';
   document.querySelector('main').style.removeProperty('--bass-pulse');
+ }
+ function stopVisualizer(){
+  freezeVisualizer();
+  visualizer.hidden=true;visualHasFrame=false;barLevels.fill(0);
   if(vc)vc.clearRect(0,0,visualizer.width,visualizer.height);
  }
  function resizeVisualizer(){
@@ -718,7 +724,7 @@ paint();
  }
  function drawVisualizer(t){
   visualFrame=0;
-  if(!analyser||!visualMotion.matches||document.hidden||audio.paused||audio.ended||audio.error||audio.muted||audio.volume===0||audioContext.state!=='running'){stopVisualizer();return;}
+  if(!analyser||!visualMotion.matches||document.hidden||audio.paused||audio.ended||audio.error||audio.muted||audio.volume===0||audioContext.state!=='running'){refreshVisualizer();return;}
   if(t-visualLast>=30){
    const dt=visualLast?Math.min(100,t-visualLast):33;
    visualLast=t;resizeVisualizer();analyser.getByteFrequencyData(spectrum);
@@ -755,11 +761,18 @@ paint();
     const x=Math.floor(i*step)+1,bw=Math.max(1,Math.floor((i+1)*step)-x-1);
     vc.fillRect(x,h-bh,bw,1);
    }
+   visualHasFrame=true;
   }
   visualFrame=requestAnimationFrame(drawVisualizer);
  }
  function refreshVisualizer(){
-  if(!vc||!analyser||!visualMotion.matches||document.hidden||audio.paused||audio.ended||audio.error||audio.muted||audio.volume===0||audioContext.state!=='running'){stopVisualizer();return;}
+  if(!vc||!analyser||!visualMotion.matches||audio.ended||audio.error||audio.muted||audio.volume===0){stopVisualizer();return;}
+  if(audio.paused){
+   freezeVisualizer();
+   visualizer.hidden=!visualHasFrame;
+   return;
+  }
+  if(document.hidden||audioContext.state!=='running'){stopVisualizer();return;}
   visualizer.hidden=false;
   if(!visualFrame)visualFrame=requestAnimationFrame(drawVisualizer);
  }
