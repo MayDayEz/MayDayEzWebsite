@@ -1097,6 +1097,43 @@ paint();
  let favoriteRows=[],favoritesLoaded=false,favoritesLoading=false,previewRow=null,hoverTimer=0,previewRevision=0,resumeBGM=false,previewSession=false;
  const favoriteDeck=el('favorite-deck'),stackOpen=el('favorite-stack-open'),stackCollapse=el('favorite-stack-collapse');
  let deckExpanded=false,deckReady=false,deckTimer=0;
+ // Reconcile the actual pointer target after moving cards or loading their media.
+ // A pointerenter event alone is insufficient when the layout changes under a stationary mouse.
+ let favoriteMouse=null,hoverFrame=0,hoverCandidate=null,hoverConsumed=null;
+ function hoveredFavorite(){
+  if(!favoriteMouse||document.hidden||!favoriteDialog.open||!deckExpanded||!deckReady||snapMoving||!favoritePointer.matches)return null;
+  const target=document.elementFromPoint(favoriteMouse.x,favoriteMouse.y);
+  const node=target?.closest('.favorite-card');
+  return node&&!node.inert?favoriteRows.find(row=>row.node===node)||null:null;
+ }
+ function reconcileFavoriteHover(){
+  hoverFrame=0;
+  const row=hoveredFavorite();
+  if(hoverConsumed!==row)hoverConsumed=null;
+  if(previewRow&&previewRow!==row)stopPreview();
+  if(!row||!row.available||audio.muted||audio.volume===0||previewRow===row||hoverConsumed===row){cancelHover();return;}
+  if(hoverCandidate===row&&hoverTimer)return;
+  cancelHover();hoverCandidate=row;
+  hoverTimer=setTimeout(()=>{
+   hoverTimer=0;hoverCandidate=null;
+   if(hoveredFavorite()!==row||!row.available||audio.muted||audio.volume===0)return;
+   hoverConsumed=row;row.message.textContent='';void playPreview(row);
+  },500);
+ }
+ function queueFavoriteHover(){if(favoriteDialog.open&&!hoverFrame)hoverFrame=requestAnimationFrame(reconcileFavoriteHover);}
+ function trackFavoritePointer(event){
+  if(event.pointerType!=='mouse')return;
+  favoriteMouse={x:event.clientX,y:event.clientY};queueFavoriteHover();
+ }
+ function clearFavoritePointer(){
+  favoriteMouse=null;hoverConsumed=null;cancelHover();
+  if(previewRow||previewSession)stopPreview();
+ }
+ document.addEventListener('pointermove',trackFavoritePointer,{capture:true,passive:true});
+ document.addEventListener('pointerover',trackFavoritePointer,{capture:true,passive:true});
+ document.addEventListener('pointerout',event=>{if(event.pointerType==='mouse'&&!event.relatedTarget)clearFavoritePointer();},{capture:true,passive:true});
+ window.addEventListener('blur',clearFavoritePointer);
+
  const snapViewport=el('favorite-scroll'),snapControls=el('favorite-snap-controls'),snapPrev=el('favorite-snap-prev'),snapNext=el('favorite-snap-next'),snapRange=el('favorite-snap-range');
  let snapVisible=2,snapStride=115,snapMoving=false,snapTimer=0,snapLockUntil=0,snapTarget=0;
  function snapMax(){return Math.max(0,favoriteRows.length-snapVisible);}
@@ -1120,9 +1157,9 @@ paint();
   updateSnapControls();
  }
  function suppressSnapPreview(){
-  cancelHover();if(previewRow||previewSession)stopPreview();
+  hoverConsumed=null;cancelHover();if(previewRow||previewSession)stopPreview();
   snapMoving=true;clearTimeout(snapTimer);
-  snapTimer=setTimeout(()=>{snapMoving=false;snapTimer=0;snapTarget=snapIndex();updateSnapControls();},160);
+  snapTimer=setTimeout(()=>{snapMoving=false;snapTimer=0;snapTarget=snapIndex();updateSnapControls();queueFavoriteHover();},160);
  }
  function moveSnap(direction){
   if(!deckExpanded||snapMax()===0)return;
@@ -1167,13 +1204,13 @@ paint();
  }
  function setDeckExpanded(expanded,focus=false){
   clearTimeout(deckTimer);deckTimer=0;deckReady=false;
-  if(!expanded){resetSnap();cancelHover();if(previewRow||previewSession)stopPreview();favoriteDialog.scrollTop=0;}
+  if(!expanded){resetSnap();hoverConsumed=null;cancelHover();if(previewRow||previewSession)stopPreview();favoriteDialog.scrollTop=0;}
   deckExpanded=expanded;
   favoriteDeck.classList.toggle('is-expanded',expanded);
   updateDeckCards();refreshDeckHint();
   if(expanded){
-   if(matchMedia('(prefers-reduced-motion: reduce)').matches)deckReady=true;
-   else deckTimer=setTimeout(()=>{deckTimer=0;deckReady=deckExpanded&&favoriteDialog.open;},380);
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches){deckReady=true;queueFavoriteHover();}
+   else deckTimer=setTimeout(()=>{deckTimer=0;deckReady=deckExpanded&&favoriteDialog.open;queueFavoriteHover();},380);
   }
   if(focus)(expanded?stackCollapse:stackOpen).focus({preventScroll:true});
   queueFavoritePosition();
@@ -1213,7 +1250,7 @@ paint();
   }
   updateFavoriteVolume();
  }
- function cancelHover(){if(hoverTimer)clearTimeout(hoverTimer);hoverTimer=0;}
+ function cancelHover(){if(hoverTimer)clearTimeout(hoverTimer);hoverTimer=0;hoverCandidate=null;}
  function suspendForPreview(){
   if(previewSession)return;
   previewSession=true;resumeBGM=wantsPlay;
@@ -1233,7 +1270,7 @@ paint();
   }
  }
  async function playPreview(row){
-  cancelHover();if(!favoriteDialog.open||!deckExpanded||!deckReady||snapMoving||!row.available||!favoritePointer.matches||!row.node.matches(':hover'))return;
+  cancelHover();if(hoveredFavorite()!==row||!row.available)return;
   if(previewRow===row)return;
   if(audio.muted||audio.volume===0){favoriteStatus.textContent='Unmute or increase the music volume to preview.';return;}
   stopPreview(false);
@@ -1273,15 +1310,7 @@ paint();
   const indicator=document.createElement('span');indicator.className=row.button.className;indicator.id=row.button.id;indicator.innerHTML=row.button.innerHTML;indicator.dataset.playing='false';indicator.dataset.unavailable='true';indicator.setAttribute('aria-hidden','true');row.button.replaceWith(indicator);row.button=indicator;row.message.textContent='';
   delete row.control.dataset.open;
   favoriteRows.push(row);favoriteList.append(node);updateDeckCards();updateFavoriteRows();
-  node.addEventListener('pointerenter',event=>{
-   if(!deckExpanded||!deckReady||snapMoving||!favoritePointer.matches||event.pointerType!=='mouse'||!row.available)return;
-   cancelHover();row.message.textContent='';hoverTimer=setTimeout(()=>{
-    hoverTimer=0;if(node.matches(':hover'))void playPreview(row);
-   },500);
-  });
-  for(const event of ['pointerleave','pointercancel'])node.addEventListener(event,()=>{
-   cancelHover();if(previewRow===row)stopPreview();
-  });
+  node.addEventListener('pointerleave',queueFavoriteHover);
   row.seek.addEventListener('input',()=>{
    if(!row.available||!Number.isFinite(row.duration))return;
    if(previewRow===row){row.position=Number(row.seek.value);preview.currentTime=row.position;}
@@ -1302,7 +1331,7 @@ paint();
    const response=await fetch(row.url,{method:'HEAD',cache:'no-store'});
    row.available=response.ok&&!/text\/html/i.test(response.headers.get('content-type')||'');
   }catch{row.available=false;}
-  row.button.dataset.unavailable=String(!row.available);row.message.textContent=row.available?'':'Preview unavailable';
+  row.button.dataset.unavailable=String(!row.available);row.message.textContent=row.available?'':'Preview unavailable';queueFavoriteHover();
   if(row.available&&!Number.isFinite(row.duration)){
    // Metadata only; no new playback deck is connected to the output.
    const probe=new Audio();probe.preload='metadata';
@@ -1387,7 +1416,7 @@ paint();
  favoriteDialog.addEventListener('close',()=>{if(favoriteDialog.open)return;setDeckExpanded(false);cancelHover();if(previewRow||previewSession)stopPreview();syncFavoriteToggle();favoriteToggle.focus({preventScroll:true});});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&favoriteDialog.open&&!event.defaultPrevented){event.preventDefault();closeFavorites();}});
  document.addEventListener('pointerdown',event=>{for(const row of favoriteRows)if(!row.control.contains(event.target))delete row.control.dataset.open;});
- onActive('volumechange',updateFavoriteVolume);
+ onActive('volumechange',()=>{updateFavoriteVolume();queueFavoriteHover();});
  favoriteWide.addEventListener('change',syncFavoriteLayout);
  function syncFavoritePointer(){
   refreshDeckHint();
@@ -1395,7 +1424,7 @@ paint();
  }
  favoritePointer.addEventListener('change',syncFavoritePointer);
  syncFavoritePointer();syncFavoriteToggle();
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&(previewRow||previewSession))stopPreview();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearFavoritePointer();else queueFavoriteHover();});
  window.addEventListener('pagehide',()=>{if(previewRow||previewSession)stopPreview(false);});
 
  audio.src=BGM.url;otherDeck.src=BGM.url;
