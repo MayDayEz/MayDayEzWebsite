@@ -140,7 +140,7 @@ html.entry-pending.entry-exiting #scene{animation:entry-scene-sharp .8s ease-out
 <section class="bgm-player" lang="en" aria-label="Background music player">
  <div class="bgm-top">
   <span class="bgm-note" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3h3m12 1a3 3 0 1 1-3-3h3M9 9l12-2"/></svg></span>
-  <div class="bgm-info"><a class="bgm-title" id="bgm-title" href="https://www.youtube.com/watch?v=zrBPHUKcKow" target="_blank" rel="noopener noreferrer" title="Open on YouTube" lang="th">จดหมายรัก (Sincerely Yours)</a><div class="bgm-subtitle" id="bgm-artist">Proo Thunwa</div></div>
+  <div class="bgm-info"><a class="bgm-title" id="bgm-title" href="https://www.youtube.com/watch?v=ANtnNFFmOII" target="_blank" rel="noopener noreferrer" title="Open on YouTube" lang="th">ก่อนบอกไป</a><div class="bgm-subtitle" id="bgm-artist">Cigarettes Summer George</div></div>
   <div class="bgm-buttons">
    <button class="bgm-button bgm-play" id="bgm-play" type="button" data-playing="false" aria-label="Play" title="Play"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 12 7-12 7z" fill="currentColor" stroke="none"/></svg><svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14" stroke-width="3"/></svg></button>
    <div class="bgm-volume-control" id="bgm-volume-control">
@@ -349,11 +349,11 @@ paint();
 (()=>{
  // Change these settings together when changing songs. YouTube is a link, not the audio source.
  const BGM={
-  title:'จดหมายรัก (Sincerely Yours)',
-  artist:'Proo Thunwa',
-  youtube:'https://www.youtube.com/watch?v=zrBPHUKcKow',
-  url:'./bgm.mp3', // Place an authorized audio file beside index.html, or use a direct HTTPS audio URL.
-  hookStart:60, // Temporary: set to the actual chorus position in seconds.
+  title:'ก่อนบอกไป',
+  artist:'Cigarettes Summer George',
+  youtube:'https://www.youtube.com/watch?v=ANtnNFFmOII',
+  url:'./bgm.mp3?v=4cdeb427', // Place an authorized audio file beside index.html, or use a direct HTTPS audio URL.
+  hookStart:0, // Start the new song from the beginning.
   volume:0.05
  };
  const el=id=>document.getElementById(id);
