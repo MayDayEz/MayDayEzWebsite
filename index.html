@@ -188,6 +188,31 @@ html:not(.entry-pending) main.is-idle{opacity:.08;pointer-events:none}
 #screen-edge-glow{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;box-shadow:inset 0 0 42px 8px #c6a2ff,inset 0 0 12px #ffe5c4;transition:opacity .12s linear}
 html.entry-pending #screen-edge-glow{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#screen-edge-glow{display:none;transition:none}}
+
+/* Favorite songs are a browsing collection, never the background playlist. */
+.favorite-open{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:11px auto 0;padding:6px 12px;background:#19143290;border:1px solid #ffffff40;border-radius:10px;color:#fff8ec;font:600 12px/1.4 Segoe UI,Tahoma,sans-serif;cursor:pointer}
+.favorite-open:hover{background:#35254e;border-color:#e7d5ff}
+.favorite-open svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+#favorite-dialog{width:min(470px,calc(100vw - 28px));max-height:min(85vh,620px);max-height:min(85svh,620px);padding:20px;background:#191432f2;color:#fff8ec;border:1px solid #c6a2ff80;border-radius:20px;box-shadow:0 18px 70px #100d25b0;overflow:auto}
+#favorite-dialog::backdrop{background:#100d2599;backdrop-filter:blur(5px)}
+#favorite-dialog[open]{animation:fav-enter .22s ease-out}
+@keyframes fav-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.favorite-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.favorite-header h2{margin:0;font-size:20px}
+.favorite-close{border:1px solid #ffffff45;border-radius:9px;background:#ffffff10;color:inherit;width:34px;height:34px;font-size:23px;line-height:1;cursor:pointer}
+.favorite-subtitle{color:#d6cfea;font-size:12px;line-height:1.5;margin:7px 0 15px}
+.favorite-list{display:grid;gap:9px}
+.favorite-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid #ffffff24;border-radius:12px;padding:10px;background:#ffffff08}
+.favorite-row:hover,.favorite-row.is-previewing{background:#c6a2ff19;border-color:#c6a2ff80}
+.favorite-art{width:48px;height:48px;display:grid;place-items:center;border-radius:8px;background:#35254e;color:#c6a2ff;overflow:hidden;position:relative}
+.favorite-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.favorite-name{display:block;padding:0;margin:0;border:0;background:none;box-shadow:none;border-radius:0;font-size:14px;font-weight:650;line-height:1.45;overflow-wrap:anywhere;text-align:left}
+.favorite-name:hover,.favorite-name:active{transform:none;text-decoration:underline}
+.favorite-artist,.favorite-availability{font-size:11px;color:#d6cfea;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
+.favorite-preview{background:#c6a2ff;color:#191432;border:0;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-size:13px;cursor:pointer}
+.favorite-preview:disabled{opacity:.35;cursor:default}
+.favorite-status{min-height:16px;margin:12px 0 0;color:#d6cfea;font-size:11px}
+@media(prefers-reduced-motion:reduce){#favorite-dialog[open]{animation:none}}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div id="audio-glow" aria-hidden="true"></div>
@@ -243,8 +268,16 @@ html.entry-pending #screen-edge-glow{visibility:hidden}
 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></a>
 </nav>
 <div class="visitor-counter" lang="en" title="Approximate unique browsers since the counter was enabled; a random ID is stored locally."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="visitor-count">— Unique Visitors</span></div>
+<button class="favorite-open" id="favorite-open" type="button" aria-haspopup="dialog" lang="en"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3h3m12 1a3 3 0 1 1-3-3h3"/></svg>Favorite Songs</button>
 <div class="live-clock" id="live-clock" lang="en" title="Your local time">--:--:--</div>
 </main>
+
+<dialog id="favorite-dialog" aria-labelledby="favorite-title" lang="en">
+ <div class="favorite-header"><h2 id="favorite-title">Favorite Songs</h2><button class="favorite-close" id="favorite-close" type="button" aria-label="Close">×</button></div>
+ <p class="favorite-subtitle">A little collection of songs I love. Hover or press play to preview a hook.</p>
+ <div class="favorite-list" id="favorite-list"></div>
+ <p class="favorite-status" id="favorite-status" role="status"></p>
+</dialog>
 <div id="exit-veil" aria-hidden="true"></div>
 <div id="bgm-entry" class="bgm-entry" lang="en" role="dialog" aria-modal="true" aria-label="Enter website">
  <button id="bgm-enter" type="button" aria-label="Click to enter and play music"><span><small id="entry-welcome" class="entry-welcome" hidden>Welcome back.</small>click to enter...</span></button>
@@ -570,7 +603,7 @@ paint();
   title:'ก่อนบอกไป',
   artist:'Cigarettes Summer George',
   youtube:'https://www.youtube.com/watch?v=ANtnNFFmOII',
-  url:'./ก่อนบอกไป - Cigarettes Summer George.mp3?v=f43fffe3', // Place an authorized audio file beside index.html, or use a direct HTTPS audio URL.
+  url:'./music/ก่อนบอกไป - Cigarettes Summer George.mp3?v=f43fffe3', // Place an authorized audio file beside index.html, or use a direct HTTPS audio URL.
   hookStart:0, // Chorus-only audio starts at the beginning.
   volume:0.05
  };
@@ -926,7 +959,7 @@ paint();
  });
  onActive('seeking',()=>{if(crossfade)resetOverlap();});
  onActive('playing',()=>{if(!wantsPlay){audio.pause();return;}message.textContent='';startOverlapTimer();sync();});
- onActive('pause',()=>{if(!audio.ended&&!crossfade?.started){wantsPlay=false;stopOverlapTimer();sync();}else if(!wantsPlay)stopOverlapTimer();});
+ onActive('pause',()=>{if(!audio.paused)return;if(!audio.ended&&!crossfade?.started){wantsPlay=false;stopOverlapTimer();sync();}else if(!wantsPlay)stopOverlapTimer();});
  onActive('error',()=>{++playRequest;wantsPlay=false;stopOverlapTimer();message.textContent='BGM unavailable — missing or unsupported audio';sync();});
  play.addEventListener('click',()=>{
   if(wantsPlay)pausePlayback();else startPlayback();
@@ -965,6 +998,112 @@ paint();
   message.textContent='Audio source not set · Open song on YouTube';
   sync();return;
  }
+
+ // Preview playback is independent of the active BGM deck. Never replace BGM.url.
+ const favoriteDialog=el('favorite-dialog'),favoriteList=el('favorite-list'),favoriteStatus=el('favorite-status');
+ const preview=new Audio();preview.preload='none';preview.loop=false;
+ const favoritePointer=matchMedia('(hover: hover) and (pointer: fine)');
+ let favoriteRows=[],favoritesLoaded=false,favoritesLoading=false,previewRow=null,previewMode='',hoverTimer=0,previewRevision=0,resumeBGM=false,previewSession=false;
+ function updateFavoriteRows(){
+  for(const row of favoriteRows){
+   const active=row===previewRow;
+   row.node.classList.toggle('is-previewing',active);
+   row.button.textContent=active?'■':'▶';
+   row.button.setAttribute('aria-pressed',String(active));
+   row.button.setAttribute('aria-label',(active?'Stop preview: ':'Preview: ')+row.song.title);
+  }
+ }
+ function cancelHover(){if(hoverTimer)clearTimeout(hoverTimer);hoverTimer=0;}
+ function suspendForPreview(){
+  if(previewSession)return;
+  previewSession=true;resumeBGM=wantsPlay;
+  ++playRequest;wantsPlay=false;cancelPauseFade();freezeVisualizer();
+  fadeMaster(0,0);stopOverlapTimer();audio.pause();sync();refreshVisualizer();
+ }
+ function stopPreview(resume=true){
+  cancelHover();++previewRevision;
+  preview.pause();preview.removeAttribute('src');preview.load();
+  previewRow=null;previewMode='';updateFavoriteRows();favoriteStatus.textContent='';
+  if(resume&&previewSession){
+   const shouldResume=resumeBGM;resumeBGM=false;previewSession=false;
+   if(shouldResume)void startPlayback();
+  }
+ }
+ async function playPreview(row,mode){
+  cancelHover();if(!favoriteDialog.open||!row.available)return;
+  if(previewRow===row&&mode==='manual'){stopPreview();return;}
+  if(previewRow===row)return;
+  if(audio.muted||audio.volume===0){favoriteStatus.textContent='Unmute or increase the music volume to preview.';return;}
+  stopPreview(false);
+  suspendForPreview();
+  const version=++previewRevision;previewRow=row;previewMode=mode;
+  preview.volume=audio.volume;preview.muted=audio.muted;
+  preview.src=row.url;updateFavoriteRows();favoriteStatus.textContent='Loading preview…';
+  try{
+   await preview.play();
+   if(version!==previewRevision||!favoriteDialog.open)return;
+   favoriteStatus.textContent='Previewing: '+row.song.title;
+  }catch{
+   if(version!==previewRevision)return;
+   stopPreview();favoriteStatus.textContent='Preview unavailable. Try again or open the song on YouTube.';
+  }
+ }
+ preview.addEventListener('ended',()=>{if(previewRow)stopPreview();});
+ preview.addEventListener('error',()=>{if(previewRow){stopPreview();favoriteStatus.textContent='Preview unavailable.';}});
+ function makeFavorite(song){
+  // Only same-folder MP3 names and known HTTPS YouTube links are accepted.
+  if(!song||typeof song.title!=='string'||typeof song.artist!=='string'||typeof song.file!=='string'||!song.file.endsWith('.mp3')||/[\\/]/.test(song.file))return;
+  let link;try{link=new URL(song.youtube);}catch{return;}
+  if(link.protocol!=='https:'||link.hostname!=='www.youtube.com'||link.pathname!=='/watch'||!/^[-\w]{11}$/.test(link.searchParams.get('v')||''))return;
+  const url=new URL('./music/'+encodeURIComponent(song.file),location.href).href;
+  const node=document.createElement('div');node.className='favorite-row';
+  const art=document.createElement('div');art.className='favorite-art';art.textContent='♫';art.setAttribute('aria-hidden','true');
+  const image=document.createElement('img');image.alt='';image.loading='lazy';image.referrerPolicy='no-referrer';
+  image.src='https://i.ytimg.com/vi/'+link.searchParams.get('v')+'/mqdefault.jpg';image.onerror=()=>image.remove();art.append(image);
+  const info=document.createElement('div');
+  const title=document.createElement('a');title.className='favorite-name';title.textContent=song.title;title.href=link.href;title.target='_blank';title.rel='noopener noreferrer';
+  const artist=document.createElement('div');artist.className='favorite-artist';artist.textContent=song.artist;
+  const availability=document.createElement('div');availability.className='favorite-availability';availability.textContent='Checking preview…';
+  info.append(title,artist,availability);
+  const button=document.createElement('button');button.className='favorite-preview';button.type='button';button.textContent='▶';button.disabled=true;button.setAttribute('aria-label','Preview: '+song.title);button.setAttribute('aria-pressed','false');
+  node.append(art,info,button);favoriteList.append(node);
+  const row={song,node,button,url,availability,available:false};favoriteRows.push(row);
+  node.addEventListener('pointerenter',event=>{
+   if(!favoritePointer.matches||event.pointerType!=='mouse'||!row.available)return;
+   cancelHover();hoverTimer=setTimeout(()=>{hoverTimer=0;void playPreview(row,'hover');},500);
+  });
+  node.addEventListener('pointerleave',()=>{cancelHover();if(previewRow===row&&previewMode==='hover')stopPreview();});
+  button.addEventListener('click',()=>{void playPreview(row,'manual');});
+  title.addEventListener('click',()=>{if(previewRow)stopPreview();});
+  return row;
+ }
+ async function checkFavoriteFile(row){
+  try{const response=await fetch(row.url,{method:'HEAD',cache:'no-store'});row.available=response.ok&&!/text\/html/i.test(response.headers.get('content-type')||'');}
+  catch{row.available=false;}
+  row.button.disabled=!row.available;row.availability.textContent=row.available?'Hook preview':'Preview not uploaded yet';
+ }
+ async function loadFavorites(){
+  if(favoritesLoading)return;
+  favoritesLoading=true;
+  try{
+   if(!favoritesLoaded){
+    favoriteStatus.textContent='Loading favorite songs…';
+    const response=await fetch('./music/favorites.json',{cache:'no-store'});if(!response.ok)throw Error('Unavailable');
+    const list=await response.json();if(!Array.isArray(list))throw Error('Invalid favorites');
+    favoriteList.replaceChildren();favoriteRows=[];for(const song of list)makeFavorite(song);favoritesLoaded=true;
+   }
+   await Promise.all(favoriteRows.map(checkFavoriteFile));
+   if(favoriteDialog.open&&!previewRow)favoriteStatus.textContent=favoriteRows.length?'':'No songs yet.';
+  }catch{if(favoriteDialog.open)favoriteStatus.textContent='Favorite songs unavailable. Please try again.';}
+  finally{favoritesLoading=false;}
+ }
+ el('favorite-open').addEventListener('click',()=>{favoriteDialog.showModal();void loadFavorites();});
+ el('favorite-close').addEventListener('click',()=>favoriteDialog.close());
+ favoriteDialog.addEventListener('click',event=>{if(event.target===favoriteDialog){const r=favoriteDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)favoriteDialog.close();}});
+ favoriteDialog.addEventListener('close',()=>{stopPreview();el('favorite-open').focus({preventScroll:true});});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(previewRow||previewSession))stopPreview();});
+ window.addEventListener('pagehide',()=>{if(previewRow||previewSession)stopPreview(false);});
+
  audio.src=BGM.url;otherDeck.src=BGM.url;
  // Native looping remains available when overlap playback is unsupported.
  if(audio.readyState>=1)initializePosition();
@@ -1165,7 +1304,7 @@ paint();
  const idleDelay=30000;
  let timer=0,lastActivity=performance.now();
  function clearIdleTimer(){if(timer)clearTimeout(timer);timer=0;}
- function eligible(){return !document.hidden&&!root.classList.contains('entry-pending');}
+ function eligible(){return !document.hidden&&!root.classList.contains('entry-pending')&&!document.getElementById('favorite-dialog')?.open;}
  function checkIdle(){
   timer=0;
   if(!eligible())return;
