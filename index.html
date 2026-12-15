@@ -262,16 +262,27 @@ html.entry-pending #screen-edge-glow{visibility:hidden}
 .favorite-stack-label svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8}
 @media(prefers-reduced-motion:reduce){.favorite-deck .favorite-list,.favorite-deck .favorite-card{transition:none!important}}
 
-/* Trial 02: a bounded, one-card-at-a-time scroll-snap viewport. */
-.favorite-scroll{margin:0 -12px;padding:8px 12px 0;overflow:visible;scrollbar-width:none}
-.favorite-scroll::-webkit-scrollbar{display:none}
-.favorite-deck{--snap-visible:2}
-.favorite-deck.is-expanded .favorite-scroll{
- height:calc(var(--snap-visible)*var(--stack-card-height) + (var(--snap-visible) - 1)*var(--stack-gap) + 21px);
- overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scroll-padding-top:8px;
-}
-.favorite-deck.is-expanded .favorite-card{scroll-snap-align:start;scroll-snap-stop:always}
-.favorite-deck.is-expanded .favorite-card[data-snap-bottom=true] .bgm-volume-panel{top:auto;bottom:100%;padding-bottom:3px}
+/* Trial 04: vertical Cover Flow. Only the foreground card is interactive. */
+.favorite-scroll{position:relative;margin:0 -12px;padding:8px 12px 0;overflow:visible}
+.favorite-deck{--flow-peek:42px}
+.favorite-deck.is-expanded .favorite-list{height:calc(var(--stack-card-height) + 2 * var(--flow-peek) + 18px);perspective:850px;isolation:isolate}
+.favorite-deck.is-expanded .favorite-card{top:var(--flow-peek);scale:1;opacity:1;z-index:4;transform-origin:center;transition:top .36s cubic-bezier(.2,.75,.25,1),scale .36s,transform .36s,opacity .24s,border-color .22s,box-shadow .22s}
+.favorite-deck.is-expanded .favorite-card[data-flow=active]:hover{z-index:5}
+.favorite-deck.is-expanded .favorite-card[data-flow=active]:focus-within{z-index:6}
+.favorite-deck.is-expanded .favorite-card[data-flow=prev],.favorite-deck.is-expanded .favorite-card[data-flow=next]{scale:.94;z-index:2;opacity:.9;background:#191432;pointer-events:none}
+.favorite-deck.is-expanded .favorite-card[data-flow=prev]{top:0;transform:rotateX(19deg) translateZ(-12px);transform-origin:50% 0}
+.favorite-deck.is-expanded .favorite-card[data-flow=next]{top:calc(2 * var(--flow-peek));transform:rotateX(-19deg) translateZ(-12px);transform-origin:50% 100%}
+.favorite-deck.is-expanded .favorite-card:is([data-flow=prev],[data-flow=next])>*{visibility:hidden}
+.favorite-deck.is-expanded .favorite-card[data-flow=hidden]{top:var(--flow-peek);scale:.86;z-index:0;opacity:0;visibility:hidden;pointer-events:none;transform:none}
+.favorite-flow-edge{position:absolute;z-index:8;left:25px;right:25px;height:calc(var(--flow-peek) - 10px);display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;color:#fff8ec;border:0;padding:0 12px;font:600 11px/1.3 Segoe UI,Tahoma,sans-serif;cursor:pointer;text-shadow:0 1px 4px #100d25}
+.favorite-flow-edge[hidden]{display:none!important}
+.favorite-flow-edge:hover{color:#e4c9ff}
+.favorite-flow-edge span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.favorite-flow-edge svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+#favorite-flow-prev{top:8px}
+#favorite-flow-next{top:calc(8px + var(--flow-peek) + var(--stack-card-height) + 5px)}
+.favorite-deck.is-expanded .favorite-card[data-flow=active] .bgm-volume-panel{top:auto;bottom:100%;padding-bottom:3px}
+@media(prefers-reduced-motion:reduce){.favorite-deck.is-expanded .favorite-card{transition:none!important}.favorite-deck.is-expanded .favorite-card[data-flow=prev],.favorite-deck.is-expanded .favorite-card[data-flow=next]{transform:none}}
 .favorite-snap-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:7px auto 3px;color:#d6cfea;font:600 11px/1.4 Segoe UI,Tahoma,sans-serif}
 .favorite-snap-controls[hidden]{display:none!important}
 .favorite-snap-controls button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid #ffffff45;border-radius:8px;background:#191432cf;color:#fff8ec;cursor:pointer}
@@ -346,10 +357,12 @@ html.entry-pending #screen-edge-glow{visibility:hidden}
  <div class="favorite-deck" id="favorite-deck" data-has-songs="false">
   <div class="favorite-scroll" id="favorite-scroll">
    <div class="favorite-list" id="favorite-list"></div>
+   <button class="favorite-flow-edge" id="favorite-flow-prev" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5"/></svg><span></span></button>
+   <button class="favorite-flow-edge" id="favorite-flow-next" type="button" hidden><span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
   </div>
   <div class="favorite-snap-controls" id="favorite-snap-controls" hidden>
    <button id="favorite-snap-prev" type="button" aria-label="Previous song" title="Previous song"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5"/></svg></button>
-   <span class="favorite-snap-range" id="favorite-snap-range">01–02 / 03</span>
+   <span class="favorite-snap-range" id="favorite-snap-range">01 / 03</span>
    <button id="favorite-snap-next" type="button" aria-label="Next song" title="Next song"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
   </div>
   <button type="button" class="favorite-stack-open" id="favorite-stack-open" aria-controls="favorite-list" aria-expanded="false" hidden><span class="favorite-stack-label"><span id="favorite-stack-label">View songs</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></span></button>
@@ -1101,7 +1114,7 @@ paint();
  // A pointerenter event alone is insufficient when the layout changes under a stationary mouse.
  let favoriteMouse=null,hoverFrame=0,hoverCandidate=null,hoverConsumed=null;
  function hoveredFavorite(){
-  if(!favoriteMouse||document.hidden||!favoriteDialog.open||!deckExpanded||!deckReady||snapMoving||!favoritePointer.matches)return null;
+  if(!favoriteMouse||document.hidden||!favoriteDialog.open||!deckExpanded||!deckReady||flowMoving||!favoritePointer.matches)return null;
   const target=document.elementFromPoint(favoriteMouse.x,favoriteMouse.y);
   const node=target?.closest('.favorite-card');
   return node&&!node.inert?favoriteRows.find(row=>row.node===node)||null:null;
@@ -1134,57 +1147,57 @@ paint();
  document.addEventListener('pointerout',event=>{if(event.pointerType==='mouse'&&!event.relatedTarget)clearFavoritePointer();},{capture:true,passive:true});
  window.addEventListener('blur',clearFavoritePointer);
 
- const snapViewport=el('favorite-scroll'),snapControls=el('favorite-snap-controls'),snapPrev=el('favorite-snap-prev'),snapNext=el('favorite-snap-next'),snapRange=el('favorite-snap-range');
- let snapVisible=2,snapStride=115,snapMoving=false,snapTimer=0,snapLockUntil=0,snapTarget=0;
- function snapMax(){return Math.max(0,favoriteRows.length-snapVisible);}
- function snapIndex(){return Math.max(0,Math.min(snapMax(),Math.round(snapViewport.scrollTop/snapStride)));}
- function updateSnapControls(){
-  const count=favoriteRows.length,index=snapIndex(),visible=Math.min(count,snapVisible);
-  snapControls.hidden=!deckExpanded||count<=snapVisible;
-  snapRange.textContent=String(index+1).padStart(2,'0')+'–'+String(Math.min(count,index+visible)).padStart(2,'0')+' / '+String(count).padStart(2,'0');
-  snapPrev.disabled=index<=0;snapNext.disabled=index>=snapMax();
-  favoriteRows.forEach((row,i)=>row.node.dataset.snapBottom=String(i===index+visible-1&&visible>1));
- }
- function resetSnap(){
-  clearTimeout(snapTimer);snapTimer=0;snapMoving=false;snapLockUntil=0;snapTarget=0;
-  snapViewport.scrollTo({top:0,behavior:'instant'});
- }
- function fitSnap(height,available){
-  snapStride=height+17;
-  // Keep the first card the same size as the master and reserve room for navigation and collapse.
-  snapVisible=Math.max(1,Math.min(2,favoriteRows.length||1,Math.floor((available-76+17-21)/snapStride)));
-  favoriteDeck.style.setProperty('--snap-visible',String(snapVisible));
-  updateSnapControls();
- }
- function suppressSnapPreview(){
-  hoverConsumed=null;cancelHover();if(previewRow||previewSession)stopPreview();
-  snapMoving=true;clearTimeout(snapTimer);
-  snapTimer=setTimeout(()=>{snapMoving=false;snapTimer=0;snapTarget=snapIndex();updateSnapControls();queueFavoriteHover();},160);
- }
- function moveSnap(direction){
-  if(!deckExpanded||snapMax()===0)return;
-  const now=performance.now();
-  if(now<snapLockUntil)return;
-  const target=Math.max(0,Math.min(snapMax(),snapIndex()+direction));
-  if(target===snapIndex())return;
-  snapTarget=target;snapLockUntil=now+320;
-  suppressSnapPreview();
-  snapViewport.scrollTo({top:target*snapStride,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
- }
- snapViewport.addEventListener('wheel',event=>{
-  if(!deckExpanded||snapMax()===0||event.ctrlKey||Math.abs(event.deltaY)<=Math.abs(event.deltaX))return;
-  event.preventDefault();
-  if(Math.abs(event.deltaY)>1)moveSnap(Math.sign(event.deltaY));
- },{passive:false});
- snapViewport.addEventListener('scroll',()=>{
-  if(!deckExpanded)return;
-  suppressSnapPreview();updateSnapControls();
- },{passive:true});
- snapPrev.addEventListener('click',()=>moveSnap(-1));
- snapNext.addEventListener('click',()=>moveSnap(1));
 
+ const flowViewport=el('favorite-scroll'),flowControls=el('favorite-snap-controls'),flowPrev=el('favorite-snap-prev'),flowNext=el('favorite-snap-next'),flowRange=el('favorite-snap-range');
+ const flowPrevEdge=el('favorite-flow-prev'),flowNextEdge=el('favorite-flow-next');
+ const flowPeek=42;
+ let flowIndex=0,flowMoving=false,flowTimer=0;
+ function flowMax(){return Math.max(0,favoriteRows.length-1);}
+ function updateFlowControls(){
+  const count=favoriteRows.length;flowIndex=Math.max(0,Math.min(flowIndex,flowMax()));
+  flowControls.hidden=!deckExpanded||count<2;
+  flowRange.textContent=String(count?flowIndex+1:0).padStart(2,'0')+' / '+String(count).padStart(2,'0');
+  flowPrev.disabled=flowIndex===0;flowNext.disabled=flowIndex===flowMax();
+  const prev=favoriteRows[flowIndex-1],next=favoriteRows[flowIndex+1];
+  flowPrevEdge.hidden=!deckExpanded||!prev;flowNextEdge.hidden=!deckExpanded||!next;
+  flowPrevEdge.querySelector('span').textContent=prev?prev.song.title:'';
+  flowNextEdge.querySelector('span').textContent=next?next.song.title:'';
+  flowPrevEdge.setAttribute('aria-label',prev?'Select previous song: '+prev.song.title:'Previous song');
+  flowNextEdge.setAttribute('aria-label',next?'Select next song: '+next.song.title:'Next song');
+  favoriteRows.forEach((row,i)=>{
+   const d=i-flowIndex;
+   row.node.dataset.flow=d===0?'active':d===-1?'prev':d===1?'next':'hidden';
+   row.node.inert=!deckExpanded||d!==0;
+  });
+ }
+ function resetFlow(){
+  clearTimeout(flowTimer);flowTimer=0;flowMoving=false;flowIndex=0;hoverConsumed=null;
+ }
+ function moveFlow(direction){
+  if(!deckExpanded||flowMoving||!deckReady)return;
+  const target=Math.max(0,Math.min(flowMax(),flowIndex+direction));
+  if(target===flowIndex)return;
+  flowMoving=true;hoverConsumed=null;cancelHover();
+  if(previewRow||previewSession)stopPreview();
+  flowIndex=target;updateFlowControls();
+  const finish=()=>{flowMoving=false;flowTimer=0;queueFavoriteHover();};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
+  else flowTimer=setTimeout(finish,380);
+ }
+ flowViewport.addEventListener('wheel',event=>{
+  if(!deckExpanded||flowMax()===0||event.ctrlKey||Math.abs(event.deltaY)<=Math.abs(event.deltaX))return;
+  event.preventDefault();if(Math.abs(event.deltaY)>1)moveFlow(Math.sign(event.deltaY));
+ },{passive:false});
+ flowPrev.addEventListener('click',()=>moveFlow(-1));
+ flowNext.addEventListener('click',()=>moveFlow(1));
+ flowPrevEdge.addEventListener('click',()=>{moveFlow(-1);if(flowPrevEdge.hidden)flowNext.focus({preventScroll:true});});
+ flowNextEdge.addEventListener('click',()=>{moveFlow(1);if(flowNextEdge.hidden)flowPrev.focus({preventScroll:true});});
+ favoriteDialog.addEventListener('keydown',event=>{
+  if(!deckExpanded||event.target.closest('input,button,a')||!['ArrowUp','ArrowDown'].includes(event.key))return;
+  event.preventDefault();moveFlow(event.key==='ArrowUp'?-1:1);
+ });
  function refreshDeckHint(){
-  el('favorite-hint').textContent=!deckExpanded?'Click the stack to reveal songs.':favoritePointer.matches?'Scroll to browse · Hover to preview.':'Hover previews require a mouse. Tap a title to open YouTube.';
+  el('favorite-hint').textContent=!deckExpanded?'Click the stack to reveal songs.':favoritePointer.matches?'Scroll to rotate · Hover the front card.':'Hover previews require a mouse. Tap a title to open YouTube.';
  }
  function updateDeckCards(){
   const count=favoriteRows.length;
@@ -1200,11 +1213,11 @@ paint();
   });
   stackOpen.hidden=deckExpanded||!count;stackCollapse.hidden=!deckExpanded||!count;
   stackOpen.setAttribute('aria-expanded',String(deckExpanded));stackCollapse.setAttribute('aria-expanded',String(deckExpanded));
-  updateSnapControls();
+  updateFlowControls();
  }
  function setDeckExpanded(expanded,focus=false){
   clearTimeout(deckTimer);deckTimer=0;deckReady=false;
-  if(!expanded){resetSnap();hoverConsumed=null;cancelHover();if(previewRow||previewSession)stopPreview();favoriteDialog.scrollTop=0;}
+  if(!expanded){resetFlow();hoverConsumed=null;cancelHover();if(previewRow||previewSession)stopPreview();favoriteDialog.scrollTop=0;}
   deckExpanded=expanded;
   favoriteDeck.classList.toggle('is-expanded',expanded);
   updateDeckCards();refreshDeckHint();
@@ -1370,17 +1383,16 @@ paint();
   if(!width||!height)return;
   favoriteDialog.style.setProperty('--favorite-card-width',width+'px');
   favoriteDialog.style.setProperty('--favorite-card-height',height+'px');
-  if(favoriteDialog.matches(':modal')){fitSnap(height,document.documentElement.clientHeight-favoriteDeck.offsetTop-64);return;}
+  if(favoriteDialog.matches(':modal'))return;
   // Use the untransformed anchor, not the hovering/tilting card's rectangle.
   const anchor=musicAnchor.getBoundingClientRect(),toggle=favoriteToggle.getBoundingClientRect();
   const left=Math.max(8,toggle.left-10-width-12);
-  const headerHeight=favoriteDeck.offsetTop+8;
+  const headerHeight=favoriteDeck.offsetTop+8+(deckExpanded?flowPeek:0);
   const viewportHeight=document.documentElement.clientHeight;
-  const maxTop=Math.max(12,viewportHeight-headerHeight-height-112);
+  const maxTop=Math.max(12,viewportHeight-headerHeight-height-136-(deckExpanded?flowPeek:0));
   const top=Math.max(12,Math.min(maxTop,anchor.top-headerHeight));
   favoriteDialog.style.setProperty('--favorite-left',left+'px');
   favoriteDialog.style.setProperty('--favorite-top',top+'px');
-  fitSnap(height,viewportHeight-top-headerHeight-24);
  }
  function queueFavoritePosition(){if(favoriteDialog.open&&!favoriteLayoutFrame)favoriteLayoutFrame=requestAnimationFrame(positionFavoriteCards);}
  if(typeof ResizeObserver==='function'){
