@@ -157,6 +157,11 @@ html.entry-pending #audio-glow{visibility:hidden}
 @keyframes deadline-halo{0%{opacity:0;transform:scale(1)}20%{opacity:.8}100%{opacity:0;transform:scale(1.07)}}
 @keyframes deadline-message{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#audio-glow{display:none;transition:none}}
+
+/* Idle viewing mode: leave the landscape and music running. */
+html:not(.entry-pending) main{transition:opacity .75s ease}
+html:not(.entry-pending) main.is-idle{opacity:.08;pointer-events:none}
+@media(prefers-reduced-motion:reduce){html:not(.entry-pending) main{transition:none}}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div id="audio-glow" aria-hidden="true"></div>
@@ -864,6 +869,47 @@ paint();
  document.addEventListener('visibilitychange',restart);
  motion.addEventListener('change',restart);mouse.addEventListener('change',restart);
  restart();
+})();
+</script>
+
+<script>
+(()=>{
+ const root=document.documentElement,profile=document.querySelector('main');
+ const originalTitle=document.title;
+ const awayTitle='Come back... • MayDayEz';
+ const idleDelay=30000;
+ let timer=0,lastActivity=performance.now();
+ function clearIdleTimer(){if(timer)clearTimeout(timer);timer=0;}
+ function eligible(){return !document.hidden&&!root.classList.contains('entry-pending');}
+ function checkIdle(){
+  timer=0;
+  if(!eligible())return;
+  const remaining=idleDelay-(performance.now()-lastActivity);
+  if(remaining>0){timer=setTimeout(checkIdle,remaining);return;}
+  const active=document.activeElement;
+  // Never hide a control while a keyboard user is focused on it.
+  if(active&&active!==profile&&profile.contains(active)&&active.matches(':focus-visible')){
+   lastActivity=performance.now();timer=setTimeout(checkIdle,idleDelay);return;
+  }
+  profile.classList.add('is-idle');
+ }
+ function wake(){
+  profile.classList.remove('is-idle');
+  lastActivity=performance.now();
+  if(eligible()&&!timer)timer=setTimeout(checkIdle,idleDelay);
+ }
+ function resetIdle(){clearIdleTimer();wake();}
+ function syncVisibility(){
+  document.title=document.hidden?awayTitle:originalTitle;
+  resetIdle();
+ }
+ for(const event of ['pointermove','pointerdown','wheel','touchstart','keydown','focusin']){
+  document.addEventListener(event,wake,{capture:true,passive:true});
+ }
+ window.addEventListener('focus',wake);
+ new MutationObserver(resetIdle).observe(root,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',syncVisibility);
+ syncVisibility();
 })();
 </script>
 </html>
