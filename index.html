@@ -215,8 +215,8 @@ html.entry-pending #screen-edge-glow{visibility:hidden}
 .bgm-note{overflow:hidden;position:relative}
 .bgm-note img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .favorite-list .bgm-player.is-previewing{border-color:#c6a2ff}
-.favorite-card .bgm-play{pointer-events:none;cursor:default}
-.favorite-card .bgm-play[data-unavailable=true]{opacity:.45}
+/* Favorite clips use a real Play/Stop button; the main player retains Play/Pause. */
+.favorite-card .bgm-play:disabled{opacity:.45;cursor:default}
 .favorite-open[aria-expanded=true]{background:#35254e;border-color:#c6a2ff}
 .favorite-list .bgm-player:last-child .bgm-volume-panel{top:auto;bottom:100%;padding-bottom:3px}
 .favorite-status{margin:10px 0 0;color:#d6cfea;font-size:11px;line-height:1.4}
@@ -239,26 +239,39 @@ html.entry-pending #screen-edge-glow{visibility:hidden}
  .bgm-anchor>.favorite-open svg{width:19px;height:19px;color:#c6a2ff}
 }
 
-/* Trial 01: paginated full-size music cards, no separate stacked or cropped view. */
+/* Trial 03: vertical Card Carousel. Full-sized center card, cropped neighbors, no overlap. */
 .favorite-header-actions{display:flex;align-items:center;gap:7px;flex:none}
-.favorite-deck{position:relative}
-.favorite-scroll{position:relative;margin:0 -12px;padding:8px 12px 12px;overflow:visible}
-.favorite-deck .favorite-list{display:grid;grid-template-columns:minmax(0,1fr);gap:17px;padding:0}
-.favorite-deck .favorite-card{width:100%;margin:0}
-.favorite-deck .favorite-card[hidden]{display:none!important}
-.favorite-deck.is-page-changing .favorite-card:not([hidden]){animation:favorite-page-in .24s cubic-bezier(.2,.75,.25,1) both}
-@keyframes favorite-page-in{from{opacity:0;translate:0 var(--page-slide,12px)}to{opacity:1;translate:0 0}}
-.favorite-deck .favorite-card[data-page-last=true] .bgm-volume-panel{top:auto;bottom:100%;padding-bottom:3px}
-.favorite-page-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px auto 3px;color:#fff8ec;font:600 11px/1.4 Segoe UI,Tahoma,sans-serif}
-.favorite-page-controls[hidden]{display:none!important}
-.favorite-page-controls button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid #ffffff45;border-radius:8px;background:#191432cf;color:#fff8ec;cursor:pointer}
-.favorite-page-controls button:hover:not(:disabled){background:#35254e;border-color:#c6a2ff}
-.favorite-page-controls button:disabled{opacity:.35;cursor:default}
-.favorite-page-controls svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
-.favorite-page-range{min-width:102px;text-align:center;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #100d25,0 0 5px #100d25}
-.favorite-page-range strong{display:block;font-size:12px;letter-spacing:.3px}
-.favorite-page-range small{display:block;font-size:10px;color:#fff8ec}
-@media(prefers-reduced-motion:reduce){.favorite-deck.is-page-changing .favorite-card:not([hidden]){animation:none!important}}
+.favorite-deck{position:relative;--stack-card-height:var(--favorite-card-height,98px);--flow-peek:52px;--carousel-gap:14px;--carousel-slot:calc(var(--flow-peek) + var(--carousel-gap))}
+.favorite-deck .favorite-list{position:relative;display:block;width:100%;padding:0;height:0}
+.favorite-deck .favorite-card{position:absolute;left:0;width:100%;margin:0}
+.favorite-scroll{position:relative;margin:0 -12px;padding:8px 12px 8px;overflow:hidden}
+.favorite-deck.is-expanded[data-has-songs=true] .favorite-list{height:calc(var(--stack-card-height) + 2 * var(--carousel-slot))}
+.favorite-deck.is-expanded .favorite-card{top:var(--carousel-slot);opacity:1;z-index:4;transform-origin:center;transition:top .34s cubic-bezier(.2,.75,.25,1),opacity .24s,transform .22s,border-color .22s,box-shadow .22s}
+.favorite-deck.is-expanded .favorite-card[data-flow=active]:hover{z-index:5}
+.favorite-deck.is-expanded .favorite-card[data-flow=active]:focus-within{z-index:6}
+.favorite-deck.is-expanded .favorite-card:is([data-flow=prev],[data-flow=next]){opacity:.65;z-index:1;pointer-events:none;transform:none}
+.favorite-deck.is-expanded .favorite-card[data-flow=prev]{top:calc(var(--flow-peek) - var(--stack-card-height))}
+.favorite-deck.is-expanded .favorite-card[data-flow=next]{top:calc(var(--stack-card-height) + var(--carousel-slot) + var(--carousel-gap))}
+.favorite-deck.is-expanded .favorite-card[data-flow=prev] .bgm-top{position:absolute;left:15px;right:15px;bottom:7px}
+.favorite-deck.is-expanded .favorite-card:is([data-flow=prev],[data-flow=next]) .bgm-buttons{visibility:hidden}
+.favorite-deck.is-expanded .favorite-card[data-flow=prev] .bgm-timeline{visibility:hidden}
+.favorite-deck.is-expanded .favorite-card[data-flow=hidden]{top:calc(var(--carousel-slot) + var(--carousel-distance,2) * (var(--stack-card-height) + var(--carousel-gap)));z-index:0;opacity:0;visibility:hidden;pointer-events:none;transform:none}
+.favorite-flow-edge{position:absolute;z-index:3;left:12px;right:12px;height:calc(var(--flow-peek) + 5px);display:flex;align-items:center;justify-content:flex-end;gap:8px;background:transparent;color:#fff8ec;border:0;padding:0 18px;font:600 11px/1.3 Segoe UI,Tahoma,sans-serif;cursor:pointer;text-shadow:0 1px 4px #100d25}
+.favorite-flow-edge[hidden]{display:none!important}
+.favorite-flow-edge:hover{color:#e4c9ff;background:#c6a2ff12}
+.favorite-flow-edge span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.favorite-flow-edge svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+#favorite-flow-prev{top:3px;border-radius:0 0 18px 18px}
+#favorite-flow-next{top:calc(8px + var(--carousel-slot) + var(--stack-card-height) + var(--carousel-gap));border-radius:18px 18px 0 0}
+.favorite-deck.is-expanded .favorite-card[data-flow=active] .bgm-volume-panel{top:auto;bottom:100%;padding-bottom:3px}
+@media(prefers-reduced-motion:reduce){.favorite-deck.is-expanded .favorite-card{transition:none!important}}
+.favorite-snap-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:7px auto 3px;color:#d6cfea;font:600 11px/1.4 Segoe UI,Tahoma,sans-serif}
+.favorite-snap-controls[hidden]{display:none!important}
+.favorite-snap-controls button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid #ffffff45;border-radius:8px;background:#191432cf;color:#fff8ec;cursor:pointer}
+.favorite-snap-controls button:hover:not(:disabled){background:#35254e;border-color:#c6a2ff}
+.favorite-snap-controls button:disabled{opacity:.35;cursor:default}
+.favorite-snap-controls svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+.favorite-snap-range{min-width:78px;text-align:center;color:#fff8ec;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #100d25,0 0 5px #100d25}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div id="audio-glow" aria-hidden="true"></div>
@@ -322,15 +335,17 @@ html.entry-pending #screen-edge-glow{visibility:hidden}
 
 <dialog id="favorite-dialog" aria-labelledby="favorite-title" lang="en">
  <div class="favorite-header"><div class="favorite-heading"><span class="favorite-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3h3m12 1a3 3 0 1 1-3-3h3M9 9l12-2"/></svg></span><div><h2 id="favorite-title">Favorite Songs</h2><span id="favorite-count" class="favorite-count">My collection</span></div></div><div class="favorite-header-actions"><button class="favorite-close" id="favorite-close" type="button" aria-label="Close">×</button></div></div>
- <p class="favorite-subtitle">A little collection of songs I love.<br><span id="favorite-hint">Scroll or use arrows to change page · Hover to preview.</span></p>
+ <p class="favorite-subtitle">A little collection of songs I love.<br><span id="favorite-hint">Scroll to browse · Play a song to listen.</span></p>
  <div class="favorite-deck" id="favorite-deck" data-has-songs="false">
   <div class="favorite-scroll" id="favorite-scroll">
    <div class="favorite-list" id="favorite-list"></div>
+   <button class="favorite-flow-edge" id="favorite-flow-prev" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5"/></svg><span></span></button>
+   <button class="favorite-flow-edge" id="favorite-flow-next" type="button" hidden><span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
   </div>
-  <div class="favorite-page-controls" id="favorite-page-controls" hidden>
-   <button id="favorite-page-prev" type="button" aria-label="Previous page" title="Previous page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg></button>
-   <span class="favorite-page-range" aria-live="polite"><strong id="favorite-page-number">1 / 1</strong><small id="favorite-page-range">01–03 / 03</small></span>
-   <button id="favorite-page-next" type="button" aria-label="Next page" title="Next page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+  <div class="favorite-snap-controls" id="favorite-snap-controls" hidden>
+   <button id="favorite-snap-prev" type="button" aria-label="Previous song" title="Previous song"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5"/></svg></button>
+   <span class="favorite-snap-range" id="favorite-snap-range">01 / 03</span>
+   <button id="favorite-snap-next" type="button" aria-label="Next song" title="Next song"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
   </div>
  </div>
  <p class="favorite-status" id="favorite-status" role="status"></p>
@@ -1071,112 +1086,75 @@ paint();
  // Preview playback is independent of the active BGM deck. Never replace BGM.url.
  const favoriteDialog=el('favorite-dialog'),favoriteList=el('favorite-list'),favoriteStatus=el('favorite-status');
  const preview=new Audio();preview.preload='none';preview.loop=false;
- const favoritePointer=matchMedia('(hover: hover) and (pointer: fine)');
- let favoriteRows=[],favoritesLoaded=false,favoritesLoading=false,previewRow=null,hoverTimer=0,previewRevision=0,resumeBGM=false,previewSession=false;
+ let favoriteRows=[],favoritesLoaded=false,favoritesLoading=false,previewRow=null,previewRevision=0,resumeBGM=false,previewSession=false;
  const favoriteDeck=el('favorite-deck');
  let deckExpanded=false,deckReady=false,deckTimer=0;
- // Reconcile the actual pointer target after moving cards or loading their media.
- // A pointerenter event alone is insufficient when the layout changes under a stationary mouse.
- let favoriteMouse=null,hoverFrame=0,hoverCandidate=null,hoverConsumed=null;
- function hoveredFavorite(){
-  if(!favoriteMouse||document.hidden||!favoriteDialog.open||!deckExpanded||!deckReady||pageMoving||!favoritePointer.matches)return null;
-  const target=document.elementFromPoint(favoriteMouse.x,favoriteMouse.y);
-  const node=target?.closest('.favorite-card');
-  return node&&!node.inert?favoriteRows.find(row=>row.node===node)||null:null;
- }
- function reconcileFavoriteHover(){
-  hoverFrame=0;
-  const row=hoveredFavorite();
-  if(hoverConsumed!==row)hoverConsumed=null;
-  if(previewRow&&previewRow!==row)stopPreview();
-  if(!row||!row.available||audio.muted||audio.volume===0||previewRow===row||hoverConsumed===row){cancelHover();return;}
-  if(hoverCandidate===row&&hoverTimer)return;
-  cancelHover();hoverCandidate=row;
-  hoverTimer=setTimeout(()=>{
-   hoverTimer=0;hoverCandidate=null;
-   if(hoveredFavorite()!==row||!row.available||audio.muted||audio.volume===0)return;
-   hoverConsumed=row;row.message.textContent='';void playPreview(row);
-  },500);
- }
- function queueFavoriteHover(){if(favoriteDialog.open&&!hoverFrame)hoverFrame=requestAnimationFrame(reconcileFavoriteHover);}
- function trackFavoritePointer(event){
-  if(event.pointerType!=='mouse')return;
-  favoriteMouse={x:event.clientX,y:event.clientY};queueFavoriteHover();
- }
- function clearFavoritePointer(){
-  favoriteMouse=null;hoverConsumed=null;cancelHover();
-  if(previewRow||previewSession)stopPreview();
- }
- document.addEventListener('pointermove',trackFavoritePointer,{capture:true,passive:true});
- document.addEventListener('pointerover',trackFavoritePointer,{capture:true,passive:true});
- document.addEventListener('pointerout',event=>{if(event.pointerType==='mouse'&&!event.relatedTarget)clearFavoritePointer();},{capture:true,passive:true});
- window.addEventListener('blur',clearFavoritePointer);
 
-
- const pageViewport=el('favorite-scroll'),pageControls=el('favorite-page-controls'),pagePrev=el('favorite-page-prev'),pageNext=el('favorite-page-next'),pageNumber=el('favorite-page-number'),pageRange=el('favorite-page-range');
- let pageIndex=0,pageSize=3,pageMoving=false,pageTimer=0;
- function pageCount(){return Math.max(1,Math.ceil(favoriteRows.length/pageSize));}
- function updatePageControls(){
-  const count=favoriteRows.length;pageIndex=Math.max(0,Math.min(pageIndex,pageCount()-1));
-  const first=pageIndex*pageSize,last=Math.min(count,first+pageSize);
-  pageControls.hidden=!deckExpanded||!count;
-  pageNumber.textContent=(pageIndex+1)+' / '+pageCount();
-  pageRange.textContent=count?String(first+1).padStart(2,'0')+'–'+String(last).padStart(2,'0')+' / '+String(count).padStart(2,'0'):'00 / 00';
-  pagePrev.disabled=pageIndex===0;pageNext.disabled=pageIndex>=pageCount()-1;
+ const flowViewport=el('favorite-scroll'),flowControls=el('favorite-snap-controls'),flowPrev=el('favorite-snap-prev'),flowNext=el('favorite-snap-next'),flowRange=el('favorite-snap-range');
+ const flowPrevEdge=el('favorite-flow-prev'),flowNextEdge=el('favorite-flow-next');
+ const flowPeek=66; // 52px of adjacent card plus 14px separation.
+ let flowIndex=0,flowMoving=false,flowTimer=0;
+ function flowMax(){return Math.max(0,favoriteRows.length-1);}
+ function updateFlowControls(){
+  const count=favoriteRows.length;flowIndex=Math.max(0,Math.min(flowIndex,flowMax()));
+  flowControls.hidden=!deckExpanded||count<2;
+  flowRange.textContent=String(count?flowIndex+1:0).padStart(2,'0')+' / '+String(count).padStart(2,'0');
+  flowPrev.disabled=flowIndex===0;flowNext.disabled=flowIndex===flowMax();
+  const prev=favoriteRows[flowIndex-1],next=favoriteRows[flowIndex+1];
+  flowPrevEdge.hidden=!deckExpanded||!prev;flowNextEdge.hidden=!deckExpanded||!next;
+  flowPrevEdge.querySelector('span').textContent=prev?prev.song.title:'';
+  flowNextEdge.querySelector('span').textContent=next?next.song.title:'';
+  flowPrevEdge.setAttribute('aria-label',prev?'Select previous song: '+prev.song.title:'Previous song');
+  flowNextEdge.setAttribute('aria-label',next?'Select next song: '+next.song.title:'Next song');
   favoriteRows.forEach((row,i)=>{
-   const visible=deckExpanded&&i>=first&&i<last;
-   row.node.hidden=!visible;row.node.inert=!visible;row.node.dataset.pageLast=String(visible&&i===last-1);
+   const d=i-flowIndex;
+   row.node.dataset.flow=d===0?'active':d===-1?'prev':d===1?'next':'hidden';
+   row.node.style.setProperty('--carousel-distance',String(Math.max(-2,Math.min(2,d))));
+   row.node.inert=!deckExpanded||d!==0;
   });
  }
- function resetPage(){
-  clearTimeout(pageTimer);pageTimer=0;pageMoving=false;pageIndex=0;hoverConsumed=null;favoriteDeck.classList.remove('is-page-changing');
+ function resetFlow(){
+  clearTimeout(flowTimer);flowTimer=0;flowMoving=false;flowIndex=0;
  }
- function fitPage(height,available){
-  // Keep all cards full-size, and keep the first card in line with the main player.
-  const size=Math.max(1,Math.min(3,Math.floor((available-68+17)/(height+17))));
-  if(size===pageSize)return;
-  const first=pageIndex*pageSize;
-  cancelHover();hoverConsumed=null;if(previewRow||previewSession)stopPreview();
-  pageSize=size;pageIndex=Math.floor(first/pageSize);updatePageControls();queueFavoriteHover();
- }
- function movePage(direction){
-  if(!deckExpanded||pageMoving||!deckReady)return;
-  const target=Math.max(0,Math.min(pageCount()-1,pageIndex+direction));
-  if(target===pageIndex)return;
-  pageMoving=true;hoverConsumed=null;cancelHover();
+ function moveFlow(direction){
+  if(!deckExpanded||flowMoving||!deckReady)return;
+  const target=Math.max(0,Math.min(flowMax(),flowIndex+direction));
+  if(target===flowIndex)return;
+  flowMoving=true;
   if(previewRow||previewSession)stopPreview();
-  pageIndex=target;favoriteDeck.style.setProperty('--page-slide',direction>0?'12px':'-12px');
-  favoriteDeck.classList.remove('is-page-changing');updatePageControls();
-  const finish=()=>{pageMoving=false;pageTimer=0;favoriteDeck.classList.remove('is-page-changing');queueFavoriteHover();};
+  flowIndex=target;updateFlowControls();
+  const finish=()=>{flowMoving=false;flowTimer=0;};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
-  else{void favoriteDeck.offsetWidth;favoriteDeck.classList.add('is-page-changing');pageTimer=setTimeout(finish,260);}
+  else flowTimer=setTimeout(finish,360);
  }
- pageViewport.addEventListener('wheel',event=>{
-  if(!deckExpanded||pageCount()<=1||event.ctrlKey||Math.abs(event.deltaY)<=Math.abs(event.deltaX))return;
-  event.preventDefault();if(Math.abs(event.deltaY)>1)movePage(Math.sign(event.deltaY));
+ flowViewport.addEventListener('wheel',event=>{
+  if(!deckExpanded||flowMax()===0||event.ctrlKey||Math.abs(event.deltaY)<=Math.abs(event.deltaX))return;
+  event.preventDefault();if(Math.abs(event.deltaY)>1)moveFlow(Math.sign(event.deltaY));
  },{passive:false});
- pagePrev.addEventListener('click',()=>movePage(-1));
- pageNext.addEventListener('click',()=>movePage(1));
+ flowPrev.addEventListener('click',()=>moveFlow(-1));
+ flowNext.addEventListener('click',()=>moveFlow(1));
+ flowPrevEdge.addEventListener('click',()=>{moveFlow(-1);if(flowPrevEdge.hidden)flowNext.focus({preventScroll:true});});
+ flowNextEdge.addEventListener('click',()=>{moveFlow(1);if(flowNextEdge.hidden)flowPrev.focus({preventScroll:true});});
  favoriteDialog.addEventListener('keydown',event=>{
-  if(!deckExpanded||event.target.closest('input,button,a')||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
-  event.preventDefault();movePage(['ArrowLeft','ArrowUp'].includes(event.key)?-1:1);
+  if(!deckExpanded||event.target.closest('input,button,a')||!['ArrowUp','ArrowDown'].includes(event.key))return;
+  event.preventDefault();moveFlow(event.key==='ArrowUp'?-1:1);
  });
  function refreshDeckHint(){
-  el('favorite-hint').textContent=favoritePointer.matches?'Scroll or use arrows to change page · Hover to preview.':'Hover previews require a mouse. Tap a title to open YouTube.';
+  el('favorite-hint').textContent='Scroll to browse · Play a song to listen.';
  }
  function updateDeckCards(){
   favoriteDeck.dataset.hasSongs=String(favoriteRows.length>0);
-  updatePageControls();
+  updateFlowControls();
  }
  function setDeckExpanded(expanded){
   clearTimeout(deckTimer);deckTimer=0;deckReady=false;
-  if(!expanded){resetPage();cancelHover();if(previewRow||previewSession)stopPreview();favoriteDialog.scrollTop=0;}
+  if(!expanded){resetFlow();if(previewRow||previewSession)stopPreview();favoriteDialog.scrollTop=0;}
   deckExpanded=expanded;
   favoriteDeck.classList.toggle('is-expanded',expanded);
   updateDeckCards();refreshDeckHint();
   if(expanded){
-   if(matchMedia('(prefers-reduced-motion: reduce)').matches){deckReady=true;queueFavoriteHover();}
-   else deckTimer=setTimeout(()=>{deckTimer=0;deckReady=deckExpanded&&favoriteDialog.open;queueFavoriteHover();},380);
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches){deckReady=true;}
+   else deckTimer=setTimeout(()=>{deckTimer=0;deckReady=deckExpanded&&favoriteDialog.open;},380);
   }
   queueFavoritePosition();
  }
@@ -1189,7 +1167,7 @@ paint();
   const active=row===previewRow,total=active&&Number.isFinite(preview.duration)?preview.duration:row.duration;
   const valid=Number.isFinite(total)&&total>0;
   const position=Math.max(0,Math.min(valid?total:0,active?preview.currentTime:row.position));
-  row.seek.disabled=!row.available||!valid;row.seek.max=String(valid?total:0);row.seek.value=String(position);
+  row.seek.disabled=!row.available||!valid||!active;row.seek.max=String(valid?total:0);row.seek.value=String(position);
   row.seek.style.setProperty('--progress',(valid?position/total*100:0)+'%');
   row.current.textContent=format(position);row.total.textContent=valid?format(total):'--:--';
   row.seek.setAttribute('aria-valuetext',row.current.textContent+' / '+row.total.textContent);
@@ -1207,12 +1185,12 @@ paint();
    const active=row===previewRow;
    row.node.classList.toggle('is-previewing',active);
    row.button.dataset.playing=String(active);
-   row.button.title=active?'Previewing':'Hover to preview';
+   row.button.title=active?'Stop':'Play';
+   row.button.setAttribute('aria-label',(active?'Stop ':'Play ')+row.song.title);
    favoriteTime(row);
   }
   updateFavoriteVolume();
  }
- function cancelHover(){if(hoverTimer)clearTimeout(hoverTimer);hoverTimer=0;hoverCandidate=null;}
  function suspendForPreview(){
   if(previewSession)return;
   previewSession=true;resumeBGM=wantsPlay;
@@ -1220,7 +1198,7 @@ paint();
   fadeMaster(0,0);stopOverlapTimer();audio.pause();sync();refreshVisualizer();
  }
  function stopPreview(resume=true){
-  cancelHover();++previewRevision;
+  ++previewRevision;
   const row=previewRow;
   if(row)row.position=0;
   previewRow=null;
@@ -1232,9 +1210,9 @@ paint();
   }
  }
  async function playPreview(row){
-  cancelHover();if(hoveredFavorite()!==row||!row.available)return;
-  if(previewRow===row)return;
-  if(audio.muted||audio.volume===0){favoriteStatus.textContent='Unmute or increase the music volume to preview.';return;}
+  if(!favoriteDialog.open||!deckExpanded||!deckReady||flowMoving||row.node.inert||!row.available)return;
+  if(previewRow===row){stopPreview();return;}
+  row.message.textContent='';
   stopPreview(false);
   suspendForPreview();
   const version=++previewRevision;previewRow=row;row.position=0;
@@ -1268,11 +1246,13 @@ paint();
   get('bgm-artist').textContent=song.artist;
   setSongArt(node,link.href);
   const row={song,node,url,available:false,duration:NaN,position:0,button:get('bgm-play'),mute:get('bgm-mute'),volume:get('bgm-volume'),volumeValue:get('bgm-volume-value'),control:get('bgm-volume-control'),seek:get('bgm-seek'),current:get('bgm-current'),total:get('bgm-duration'),message:get('bgm-message')};
-  // The same play/pause SVG and dimensions, but a passive state indicator, not a button.
-  const indicator=document.createElement('span');indicator.className=row.button.className;indicator.id=row.button.id;indicator.innerHTML=row.button.innerHTML;indicator.dataset.playing='false';indicator.dataset.unavailable='true';indicator.setAttribute('aria-hidden','true');row.button.replaceWith(indicator);row.button=indicator;row.message.textContent='';
+  row.button.disabled=true;row.button.dataset.playing='false';row.message.textContent='';
+  row.button.querySelector('.pause-icon path').setAttribute('d','M6 6h12v12H6z');
+  row.button.querySelector('.pause-icon path').setAttribute('fill','currentColor');
+  row.button.querySelector('.pause-icon path').setAttribute('stroke','none');
+  row.button.addEventListener('click',()=>{void playPreview(row);});
   delete row.control.dataset.open;
   favoriteRows.push(row);favoriteList.append(node);updateDeckCards();updateFavoriteRows();
-  node.addEventListener('pointerleave',queueFavoriteHover);
   row.seek.addEventListener('input',()=>{
    if(!row.available||!Number.isFinite(row.duration))return;
    if(previewRow===row){row.position=Number(row.seek.value);preview.currentTime=row.position;}
@@ -1285,7 +1265,6 @@ paint();
    volume.value=row.volume.value;volume.dispatchEvent(new Event('input',{bubbles:true}));updateFavoriteVolume();
   });
   row.control.addEventListener('keydown',event=>{if(event.key==='Escape'){delete row.control.dataset.open;document.activeElement?.blur();}});
-  title.addEventListener('click',()=>{if(previewRow)stopPreview();});
   return row;
  }
  async function checkFavoriteFile(row){
@@ -1293,7 +1272,7 @@ paint();
    const response=await fetch(row.url,{method:'HEAD',cache:'no-store'});
    row.available=response.ok&&!/text\/html/i.test(response.headers.get('content-type')||'');
   }catch{row.available=false;}
-  row.button.dataset.unavailable=String(!row.available);row.message.textContent=row.available?'':'Preview unavailable';queueFavoriteHover();
+  row.button.disabled=!row.available;row.message.textContent=row.available?'':'Preview unavailable';
   if(row.available&&!Number.isFinite(row.duration)){
    // Metadata only; no new playback deck is connected to the output.
    const probe=new Audio();probe.preload='metadata';
@@ -1332,17 +1311,16 @@ paint();
   if(!width||!height)return;
   favoriteDialog.style.setProperty('--favorite-card-width',width+'px');
   favoriteDialog.style.setProperty('--favorite-card-height',height+'px');
-  if(favoriteDialog.matches(':modal')){fitPage(height,document.documentElement.clientHeight-favoriteDeck.offsetTop-64);return;}
+  if(favoriteDialog.matches(':modal'))return;
   // Use the untransformed anchor, not the hovering/tilting card's rectangle.
   const anchor=musicAnchor.getBoundingClientRect(),toggle=favoriteToggle.getBoundingClientRect();
   const left=Math.max(8,toggle.left-10-width-12);
-  const headerHeight=favoriteDeck.offsetTop+8;
+  const headerHeight=favoriteDeck.offsetTop+8+(deckExpanded?flowPeek:0);
   const viewportHeight=document.documentElement.clientHeight;
-  const maxTop=Math.max(12,viewportHeight-headerHeight-height-84);
+  const maxTop=Math.max(12,viewportHeight-headerHeight-height-flowPeek-66);
   const top=Math.max(12,Math.min(maxTop,anchor.top-headerHeight));
   favoriteDialog.style.setProperty('--favorite-left',left+'px');
   favoriteDialog.style.setProperty('--favorite-top',top+'px');
-  fitPage(height,viewportHeight-top-headerHeight-24);
  }
  function queueFavoritePosition(){if(favoriteDialog.open&&!favoriteLayoutFrame)favoriteLayoutFrame=requestAnimationFrame(positionFavoriteCards);}
  if(typeof ResizeObserver==='function'){
@@ -1362,7 +1340,7 @@ paint();
  function closeFavorites(){
   setDeckExpanded(false);
   if(favoriteDialog.open)favoriteDialog.close();
-  cancelHover();if(previewRow||previewSession)stopPreview();
+  if(previewRow||previewSession)stopPreview();
   syncFavoriteToggle();
  }
  function syncFavoriteLayout(){
@@ -1375,18 +1353,12 @@ paint();
  favoriteToggle.addEventListener('click',()=>{if(favoriteDialog.open)closeFavorites();else openFavorites();});
  el('favorite-close').addEventListener('click',closeFavorites);
  favoriteDialog.addEventListener('click',event=>{if(favoriteDialog.matches(':modal')&&event.target===favoriteDialog){const r=favoriteDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeFavorites();}});
- favoriteDialog.addEventListener('close',()=>{if(favoriteDialog.open)return;setDeckExpanded(false);cancelHover();if(previewRow||previewSession)stopPreview();syncFavoriteToggle();favoriteToggle.focus({preventScroll:true});});
+ favoriteDialog.addEventListener('close',()=>{if(favoriteDialog.open)return;setDeckExpanded(false);if(previewRow||previewSession)stopPreview();syncFavoriteToggle();favoriteToggle.focus({preventScroll:true});});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&favoriteDialog.open&&!event.defaultPrevented){event.preventDefault();closeFavorites();}});
  document.addEventListener('pointerdown',event=>{for(const row of favoriteRows)if(!row.control.contains(event.target))delete row.control.dataset.open;});
- onActive('volumechange',()=>{updateFavoriteVolume();queueFavoriteHover();});
+ onActive('volumechange',updateFavoriteVolume);
  favoriteWide.addEventListener('change',syncFavoriteLayout);
- function syncFavoritePointer(){
-  refreshDeckHint();
-  if(!favoritePointer.matches){cancelHover();if(previewRow||previewSession)stopPreview();}
- }
- favoritePointer.addEventListener('change',syncFavoritePointer);
- syncFavoritePointer();syncFavoriteToggle();
- document.addEventListener('visibilitychange',()=>{if(document.hidden)clearFavoritePointer();else queueFavoriteHover();});
+ refreshDeckHint();syncFavoriteToggle();
  window.addEventListener('pagehide',()=>{if(previewRow||previewSession)stopPreview(false);});
 
  audio.src=BGM.url;otherDeck.src=BGM.url;
