@@ -189,11 +189,11 @@ html:not(.entry-pending) main.is-idle{opacity:.08;pointer-events:none}
 html.entry-pending #screen-edge-glow{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#screen-edge-glow{display:none;transition:none}}
 
-/* Favorite songs: a left-hand collection on wide screens, a compact modal on small screens. */
+/* Favorite songs share the actual BGM player component and all of its styling. */
 .favorite-open{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:11px auto 0;padding:7px 13px;background:#19143290;border:1px solid #ffffff40;border-radius:10px;color:#fff8ec;font:600 12px/1.4 Segoe UI,Tahoma,sans-serif;cursor:pointer}
 .favorite-open:hover{background:#35254e;border-color:#e7d5ff}
 .favorite-open svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
-#favorite-dialog{position:fixed;inset:0;margin:auto;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 32px);max-height:calc(100svh - 32px);padding:18px;background:#191432f2;color:#fff8ec;border:1px solid #c6a2ff66;border-radius:18px;box-shadow:0 6px #100d25,0 18px 50px #100d2570;overflow:auto;text-align:left}
+#favorite-dialog{position:fixed;inset:0;margin:auto;width:min(444px,calc(100vw - 20px));max-height:calc(100vh - 32px);max-height:calc(100svh - 32px);padding:16px;background:#191432f2;color:#fff8ec;border:1px solid #c6a2ff66;border-radius:18px;box-shadow:0 6px #100d25,0 18px 50px #100d2570;overflow:auto;text-align:left}
 #favorite-dialog::backdrop{background:#100d2599;backdrop-filter:blur(5px)}
 #favorite-dialog[open]{animation:fav-enter .22s ease-out}
 @keyframes fav-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -204,30 +204,22 @@ html.entry-pending #screen-edge-glow{visibility:hidden}
 .favorite-header h2{margin:0;font-size:18px;line-height:1.3;letter-spacing:-.3px}
 .favorite-count{display:block;margin-top:2px;font-size:10px;color:#c8bbdf;letter-spacing:1px;text-transform:uppercase}
 .favorite-close{display:grid;place-items:center;padding:0;flex:none;border:1px solid #ffffff45;border-radius:9px;background:#ffffff10;color:inherit;width:32px;height:32px;font-size:21px;line-height:1;cursor:pointer}
-.favorite-subtitle{color:#d6cfea;font-size:11px;line-height:1.5;margin:12px 0 15px;padding-bottom:11px;border-bottom:1px solid #ffffff18}
-.favorite-list{display:grid;gap:8px}
-.favorite-row{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) 32px;gap:10px;align-items:center;border:1px solid #ffffff22;border-radius:12px;padding:9px;background:#ffffff08;min-height:68px;transition:background .18s,border-color .18s}
-.favorite-row:hover,.favorite-row.is-previewing{background:#c6a2ff19;border-color:#c6a2ff80}
-.favorite-art{width:48px;height:48px;display:grid;place-items:center;border-radius:8px;background:#35254e;color:#c6a2ff;overflow:hidden;position:relative}
-.favorite-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.favorite-info{min-width:0}
-.favorite-name{display:block;padding:0;margin:0;border:0;background:none;box-shadow:none;border-radius:0;font-size:14px;font-weight:650;line-height:1.45;overflow-wrap:anywhere;text-align:left}
-.favorite-name:hover,.favorite-name:active{transform:none;text-decoration:underline}
-.favorite-artist,.favorite-availability{font-size:11px;color:#d6cfea;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
-.favorite-availability[hidden]{display:none!important}
-.favorite-availability{color:#e1b9cb;font-size:10px}
-.favorite-preview{padding:0;background:#c6a2ff;color:#191432;border:0;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-size:12px;cursor:pointer}
-.favorite-preview:disabled{opacity:.35;cursor:default}
+.favorite-subtitle{color:#d6cfea;font-size:11px;line-height:1.5;margin:10px 0 13px}
+.favorite-list{display:grid;gap:17px;padding-bottom:7px}
+.favorite-list .bgm-player{width:100%;margin:0}
+.favorite-list .bgm-note{overflow:hidden;position:relative}
+.favorite-list .bgm-note img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.favorite-list .bgm-player.is-previewing{border-color:#c6a2ff}
+.favorite-list .bgm-player:last-child .bgm-volume-panel{top:auto;bottom:100%;padding-bottom:3px}
 .favorite-status{margin:10px 0 0;color:#d6cfea;font-size:11px;line-height:1.4}
 .favorite-status:empty{margin:0;min-height:0}
-@media(min-width:1120px){
+@media(min-width:1320px){
  .favorite-open{display:none}
- #favorite-dialog[open]:not(:modal){inset:auto;top:50%;left:calc((100vw - 408px)/4);translate:-50% -50%;margin:0;width:min(340px,calc((100vw - 408px)/2 - 48px));max-height:calc(100svh - 48px);padding:16px;background:#191432dc;backdrop-filter:blur(10px);transition:opacity .75s ease}
+ #favorite-dialog[open]:not(:modal){inset:auto;top:50%;right:calc(50% + 204px + 16px);translate:0 -50%;margin:0;width:432px;max-height:calc(100svh - 36px);padding:12px;background:transparent;backdrop-filter:none;border:0;box-shadow:none;transition:opacity .75s ease}
  #favorite-dialog[open]:not(:modal) .favorite-close{display:none}
  html:has(main.is-idle) #favorite-dialog[open]:not(:modal){opacity:.08;pointer-events:none}
 }
-@media(max-width:370px){.favorite-row{grid-template-columns:42px minmax(0,1fr) 30px;gap:8px;padding:8px}.favorite-art{width:42px;height:42px}.favorite-preview{width:30px;height:30px}}
-@media(prefers-reduced-motion:reduce){#favorite-dialog[open]{animation:none;transition:none!important}.favorite-row{transition:none}}
+@media(prefers-reduced-motion:reduce){#favorite-dialog[open]{animation:none;transition:none!important}}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div id="audio-glow" aria-hidden="true"></div>
@@ -984,7 +976,7 @@ paint();
  const touchVolume=matchMedia('(hover: none), (pointer: coarse)');
  mute.addEventListener('click',()=>{
   audio.muted=!audio.muted;for(const deck of decks)if(deck!==audio)deck.muted=audio.muted;
-  if(previewRow)preview.muted=audio.muted;
+  updateFavoriteVolume();
   if(touchVolume.matches)volumeControl.dataset.open='true';
   saveAudioPreferences();sync();
  });
@@ -1000,7 +992,7 @@ paint();
    if(volumeControl.contains(document.activeElement))document.activeElement.blur();
   }
  });
- volume.addEventListener('input',()=>{audio.volume=Number(volume.value)/100;if(audio.volume>0&&audio.muted)audio.muted=false;for(const deck of decks)if(deck!==audio){deck.volume=audio.volume;deck.muted=audio.muted;}if(previewRow){preview.volume=audio.volume;preview.muted=audio.muted;}saveAudioPreferences();sync();});
+ volume.addEventListener('input',()=>{audio.volume=Number(volume.value)/100;if(audio.volume>0&&audio.muted)audio.muted=false;for(const deck of decks)if(deck!==audio){deck.volume=audio.volume;deck.muted=audio.muted;}updateFavoriteVolume();saveAudioPreferences();sync();});
  // Every new page load requires one explicit gesture. Start audio within that gesture.
  el('bgm-enter').addEventListener('click',()=>{
   if(!root.classList.contains('entry-pending')||root.classList.contains('entry-exiting'))return;
@@ -1021,14 +1013,38 @@ paint();
  const preview=new Audio();preview.preload='none';preview.loop=false;
  const favoritePointer=matchMedia('(hover: hover) and (pointer: fine)');
  let favoriteRows=[],favoritesLoaded=false,favoritesLoading=false,previewRow=null,previewMode='',hoverTimer=0,previewRevision=0,resumeBGM=false,previewSession=false;
+
+ // Clone the live BGM markup, retaining shared classes, SVGs and accessibility.
+ // Snapshot before cloning any favorite; all per-card IDs are rewritten.
+ const favoriteTemplate=play.closest('.bgm-player').cloneNode(true);
+ favoriteTemplate.querySelectorAll('audio').forEach(node=>node.remove());
+ function favoriteTime(row){
+  const active=row===previewRow,total=active&&Number.isFinite(preview.duration)?preview.duration:row.duration;
+  const valid=Number.isFinite(total)&&total>0;
+  const position=Math.max(0,Math.min(valid?total:0,active?preview.currentTime:row.position));
+  row.seek.disabled=!row.available||!valid;row.seek.max=String(valid?total:0);row.seek.value=String(position);
+  row.seek.style.setProperty('--progress',(valid?position/total*100:0)+'%');
+  row.current.textContent=format(position);row.total.textContent=valid?format(total):'--:--';
+  row.seek.setAttribute('aria-valuetext',row.current.textContent+' / '+row.total.textContent);
+ }
+ function updateFavoriteVolume(){
+  const level=Math.round(audio.volume*100);
+  for(const row of favoriteRows){
+   row.mute.setAttribute('aria-pressed',String(audio.muted));row.mute.title=audio.muted?'Unmute':'Mute';row.mute.setAttribute('aria-label',row.mute.title);
+   row.volume.value=String(level);row.volumeValue.textContent=level+'%';row.volume.style.setProperty('--progress',level+'%');row.volume.setAttribute('aria-valuetext',level+' percent');
+  }
+  if(previewRow){preview.volume=audio.volume;preview.muted=audio.muted;}
+ }
  function updateFavoriteRows(){
   for(const row of favoriteRows){
    const active=row===previewRow;
    row.node.classList.toggle('is-previewing',active);
-   row.button.textContent=active?'■':'▶';
-   row.button.setAttribute('aria-pressed',String(active));
-   row.button.setAttribute('aria-label',(active?'Stop preview: ':'Preview: ')+row.song.title);
+   row.button.dataset.playing=String(active);
+   row.button.title=active?'Pause':'Play';
+   row.button.setAttribute('aria-label',(active?'Pause preview: ':'Play preview: ')+row.song.title);
+   favoriteTime(row);
   }
+  updateFavoriteVolume();
  }
  function cancelHover(){if(hoverTimer)clearTimeout(hoverTimer);hoverTimer=0;}
  function suspendForPreview(){
@@ -1037,10 +1053,13 @@ paint();
   ++playRequest;wantsPlay=false;cancelPauseFade();freezeVisualizer();
   fadeMaster(0,0);stopOverlapTimer();audio.pause();sync();refreshVisualizer();
  }
- function stopPreview(resume=true){
+ function stopPreview(resume=true,reset=false){
   cancelHover();++previewRevision;
+  const row=previewRow;
+  if(row)row.position=reset||previewMode==='hover'?0:(Number.isFinite(preview.currentTime)?preview.currentTime:row.position);
+  previewRow=null;previewMode='';
   preview.pause();preview.removeAttribute('src');preview.load();
-  previewRow=null;previewMode='';updateFavoriteRows();favoriteStatus.textContent='';
+  updateFavoriteRows();favoriteStatus.textContent='';
   if(resume&&previewSession){
    const shouldResume=resumeBGM;resumeBGM=false;previewSession=false;
    if(shouldResume)void startPlayback();
@@ -1055,49 +1074,83 @@ paint();
   suspendForPreview();
   const version=++previewRevision;previewRow=row;previewMode=mode;
   preview.volume=audio.volume;preview.muted=audio.muted;
-  preview.src=row.url;updateFavoriteRows();favoriteStatus.textContent='Loading preview…';
+  preview.src=row.url;updateFavoriteRows();favoriteStatus.textContent='';
   try{
+   if(mode==='hover')row.position=0;
+   if(row.position>0)preview.currentTime=row.position;
    await preview.play();
    if(version!==previewRevision||!favoriteDialog.open)return;
-   favoriteStatus.textContent='Previewing: '+row.song.title;
+   updateFavoriteRows();
   }catch{
    if(version!==previewRevision)return;
-   stopPreview();favoriteStatus.textContent='Preview unavailable. Try again or open the song on YouTube.';
+   stopPreview();row.message.textContent='Preview unavailable. Try again.';
   }
  }
- preview.addEventListener('ended',()=>{if(previewRow)stopPreview();});
- preview.addEventListener('error',()=>{if(previewRow){stopPreview();favoriteStatus.textContent='Preview unavailable.';}});
+ preview.addEventListener('loadedmetadata',()=>{if(previewRow){previewRow.duration=preview.duration;favoriteTime(previewRow);}});
+ for(const event of ['timeupdate','durationchange','seeked'])preview.addEventListener(event,()=>{if(previewRow)favoriteTime(previewRow);});
+ preview.addEventListener('ended',()=>{if(previewRow)stopPreview(true,true);});
+ preview.addEventListener('error',()=>{if(previewRow&&preview.error){const row=previewRow;stopPreview();row.message.textContent='Preview unavailable.';}});
  function makeFavorite(song){
-  // Only same-folder MP3 names and known HTTPS YouTube links are accepted.
   if(!song||typeof song.title!=='string'||typeof song.artist!=='string'||typeof song.file!=='string'||!song.file.endsWith('.mp3')||/[\\/]/.test(song.file))return;
   let link;try{link=new URL(song.youtube);}catch{return;}
   if(link.protocol!=='https:'||link.hostname!=='www.youtube.com'||link.pathname!=='/watch'||!/^[-\w]{11}$/.test(link.searchParams.get('v')||''))return;
   const url=new URL('./music/'+encodeURIComponent(song.file),location.href).href;
-  const node=document.createElement('div');node.className='favorite-row';
-  const art=document.createElement('div');art.className='favorite-art';art.textContent='♫';art.setAttribute('aria-hidden','true');
+  const node=favoriteTemplate.cloneNode(true),prefix='favorite-'+(favoriteRows.length+1)+'-';
+  for(const child of node.querySelectorAll('[id]'))child.id=prefix+child.id;
+  for(const child of node.querySelectorAll('[for]'))child.setAttribute('for',prefix+child.getAttribute('for'));
+  const get=id=>node.querySelector('#'+prefix+id);
+  node.classList.add('favorite-card');node.setAttribute('aria-label','Preview: '+song.title);
+  for(const key of ['--tilt-x','--tilt-y','--light-x','--light-y'])node.style.removeProperty(key);
+  const title=get('bgm-title');title.textContent=song.title;title.href=link.href;
+  get('bgm-artist').textContent=song.artist;
+  const art=node.querySelector('.bgm-note');
   const image=document.createElement('img');image.alt='';image.loading='lazy';image.referrerPolicy='no-referrer';
   image.src='https://i.ytimg.com/vi/'+link.searchParams.get('v')+'/mqdefault.jpg';image.onerror=()=>image.remove();art.append(image);
-  const info=document.createElement('div');info.className='favorite-info';
-  const title=document.createElement('a');title.className='favorite-name';title.textContent=song.title;title.href=link.href;title.target='_blank';title.rel='noopener noreferrer';
-  const artist=document.createElement('div');artist.className='favorite-artist';artist.textContent=song.artist;
-  const availability=document.createElement('div');availability.className='favorite-availability';availability.textContent='Checking preview…';
-  info.append(title,artist,availability);
-  const button=document.createElement('button');button.className='favorite-preview';button.type='button';button.textContent='▶';button.disabled=true;button.setAttribute('aria-label','Preview: '+song.title);button.setAttribute('aria-pressed','false');
-  node.append(art,info,button);favoriteList.append(node);
-  const row={song,node,button,url,availability,available:false};favoriteRows.push(row);
+  const row={song,node,url,available:false,duration:NaN,position:0,button:get('bgm-play'),mute:get('bgm-mute'),volume:get('bgm-volume'),volumeValue:get('bgm-volume-value'),control:get('bgm-volume-control'),seek:get('bgm-seek'),current:get('bgm-current'),total:get('bgm-duration'),message:get('bgm-message')};
+  row.button.disabled=true;row.button.dataset.playing='false';row.message.textContent='';
+  delete row.control.dataset.open;
+  favoriteRows.push(row);favoriteList.append(node);updateFavoriteRows();
   node.addEventListener('pointerenter',event=>{
    if(!favoritePointer.matches||event.pointerType!=='mouse'||!row.available)return;
    cancelHover();hoverTimer=setTimeout(()=>{hoverTimer=0;void playPreview(row,'hover');},500);
   });
   node.addEventListener('pointerleave',()=>{cancelHover();if(previewRow===row&&previewMode==='hover')stopPreview();});
-  button.addEventListener('click',()=>{void playPreview(row,'manual');});
+  row.button.addEventListener('click',()=>{row.message.textContent='';void playPreview(row,'manual');});
+  row.seek.addEventListener('input',()=>{
+   if(!row.available||!Number.isFinite(row.duration))return;
+   row.position=Number(row.seek.value);
+   if(previewRow===row){previewMode='manual';preview.currentTime=row.position;}
+   favoriteTime(row);
+  });
+  row.mute.addEventListener('click',()=>{
+   cancelHover();
+   mute.click();if(touchVolume.matches)row.control.dataset.open='true';updateFavoriteVolume();
+  });
+  row.volume.addEventListener('input',()=>{
+   cancelHover();volume.value=row.volume.value;volume.dispatchEvent(new Event('input',{bubbles:true}));updateFavoriteVolume();
+  });
+  row.control.addEventListener('pointerenter',cancelHover);
+  row.control.addEventListener('keydown',event=>{if(event.key==='Escape'){delete row.control.dataset.open;document.activeElement?.blur();}});
   title.addEventListener('click',()=>{if(previewRow)stopPreview();});
   return row;
  }
  async function checkFavoriteFile(row){
-  try{const response=await fetch(row.url,{method:'HEAD',cache:'no-store'});row.available=response.ok&&!/text\/html/i.test(response.headers.get('content-type')||'');}
-  catch{row.available=false;}
-  row.button.disabled=!row.available;row.availability.hidden=row.available;row.availability.textContent=row.available?'':'Preview unavailable';
+  try{
+   const response=await fetch(row.url,{method:'HEAD',cache:'no-store'});
+   row.available=response.ok&&!/text\/html/i.test(response.headers.get('content-type')||'');
+  }catch{row.available=false;}
+  row.button.disabled=!row.available;row.message.textContent=row.available?'':'Preview unavailable';
+  if(row.available&&!Number.isFinite(row.duration)){
+   // Metadata only; no new playback deck is connected to the output.
+   const probe=new Audio();probe.preload='metadata';
+   await new Promise(resolve=>{
+    let timer;
+    const done=()=>{clearTimeout(timer);probe.onloadedmetadata=null;probe.onerror=null;probe.removeAttribute('src');probe.load();resolve();};
+    probe.onloadedmetadata=()=>{if(Number.isFinite(probe.duration))row.duration=probe.duration;favoriteTime(row);done();};
+    probe.onerror=done;timer=setTimeout(done,8000);probe.src=row.url;
+   });
+  }
+  favoriteTime(row);
  }
  async function loadFavorites(){
   if(favoritesLoading)return;
@@ -1114,7 +1167,7 @@ paint();
   }catch{if(favoriteDialog.open)favoriteStatus.textContent='Favorite songs unavailable. Please try again.';}
   finally{favoritesLoading=false;}
  }
- const favoriteWide=matchMedia('(min-width: 1120px)');
+ const favoriteWide=matchMedia('(min-width: 1320px)');
  function syncFavoriteLayout(){
   if(root.classList.contains('entry-pending'))return;
   if(favoriteWide.matches){
@@ -1128,6 +1181,8 @@ paint();
  el('favorite-close').addEventListener('click',()=>{if(favoriteDialog.matches(':modal'))favoriteDialog.close();});
  favoriteDialog.addEventListener('click',event=>{if(favoriteDialog.matches(':modal')&&event.target===favoriteDialog){const r=favoriteDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)favoriteDialog.close();}});
  favoriteDialog.addEventListener('close',()=>{if(favoriteDialog.open)return;stopPreview();if(!favoriteWide.matches)el('favorite-open').focus({preventScroll:true});});
+ document.addEventListener('pointerdown',event=>{for(const row of favoriteRows)if(!row.control.contains(event.target))delete row.control.dataset.open;});
+ onActive('volumechange',updateFavoriteVolume);
  favoriteWide.addEventListener('change',syncFavoriteLayout);
  new MutationObserver(syncFavoriteLayout).observe(root,{attributes:true,attributeFilter:['class']});
  syncFavoriteLayout();
@@ -1187,7 +1242,9 @@ paint();
  const motion=matchMedia('(prefers-reduced-motion: no-preference)');
  const mouse=matchMedia('(hover: hover) and (pointer: fine)');
  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
- for(const card of document.querySelectorAll('.bgm-player,.countdown,nav a')){
+ const tiltBound=new WeakSet();
+ function bindTilt(card){
+  if(tiltBound.has(card))return;tiltBound.add(card);
   let frame=0,x=0,y=0;
   function reset(){
    if(frame)cancelAnimationFrame(frame);frame=0;
@@ -1210,6 +1267,9 @@ paint();
   motion.addEventListener('change',reset);mouse.addEventListener('change',reset);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
  }
+ for(const card of document.querySelectorAll('.bgm-player,.countdown,nav a'))bindTilt(card);
+ const favoriteCards=document.getElementById('favorite-list');
+ if(favoriteCards)new MutationObserver(()=>{for(const card of favoriteCards.querySelectorAll('.bgm-player'))bindTilt(card);}).observe(favoriteCards,{childList:true});
  // Low-resolution ambient overlay; the existing landscape stays untouched.
  const layer=document.getElementById('ambient'),base=document.getElementById('scene');
  const ctx=layer.getContext('2d');
