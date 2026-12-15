@@ -49,6 +49,7 @@ a:active{transform:translateY(2px)}
 .countdown-label{display:block;margin-top:4px;color:#d6cfea;font-size:10px;letter-spacing:.6px;text-transform:uppercase}
 .countdown-track{height:4px;margin-top:12px;border-radius:4px;background:#ffffff20;overflow:hidden}
 .countdown-fill{height:100%;width:0;background:#c6a2ff;border-radius:4px}
+.countdown-elapsed{margin:8px 0 0;color:#d6cfea;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
 
@@ -66,6 +67,7 @@ a:active{transform:translateY(2px)}
   <div class="countdown-unit"><span class="countdown-value" id="cd-hours">--</span><span class="countdown-label">Hours</span></div>
  </div>
  <div class="countdown-track" aria-hidden="true"><div class="countdown-fill" id="cd-progress"></div></div>
+ <p class="countdown-elapsed" id="cd-elapsed">-- / 30 days elapsed</p>
 </section>
 <nav aria-label="ช่องทางติดตาม">
 <a href="https://www.twitch.tv/maydayez" target="_blank" rel="noopener noreferrer">
@@ -100,6 +102,8 @@ function updateCountdown(){
  });
  const progress=Math.max(0,Math.min(1,(now-countdownStart)/countdownDuration));
  document.getElementById('cd-progress').style.width=(progress*100)+'%';
+ const elapsedDays=Math.floor(Math.max(0,Math.min(countdownDuration,now-countdownStart))/86400000);
+ document.getElementById('cd-elapsed').textContent=elapsedDays+' / 30 days elapsed';
 }
 updateCountdown();
 setInterval(updateCountdown,1000);
