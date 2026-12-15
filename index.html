@@ -78,8 +78,23 @@ a:active{transform:translateY(2px)}
 .bgm-seek::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff8ec;margin-top:-3.5px;border:none}
 .bgm-seek::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff8ec;border:none}
 .bgm-seek:disabled{cursor:default;opacity:.5}.bgm-message{margin:6px 0 0;font-size:11px;color:#d6cfea;line-height:1.4}.bgm-message:empty{display:none}
-.bgm-volume-row{display:grid;grid-template-columns:auto minmax(0,1fr) 34px;align-items:center;gap:9px;margin-top:3px;font-size:11px;color:#d6cfea;font-variant-numeric:tabular-nums}
+/* Volume popover: keep the pointer path continuous between speaker and slider. */
+.bgm-volume-control{position:relative;display:flex;align-items:center;flex:none}
+.bgm-volume-panel{position:absolute;right:0;top:100%;z-index:5;width:158px;padding-top:0;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-5px);transition:opacity .18s ease,transform .18s ease,visibility .18s}
+.bgm-volume-row{display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center;gap:8px;padding:9px 12px;background:#211938;border:1px solid #ffffff50;border-radius:10px;box-shadow:0 5px 14px #100d2599;font-size:11px;color:#d6cfea;font-variant-numeric:tabular-nums}
 .bgm-volume-row output{text-align:right}
+.bgm-volume-control:focus-within .bgm-volume-panel,.bgm-volume-control[data-open=true] .bgm-volume-panel{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+@media(hover:hover) and (pointer:fine){.bgm-volume-control:hover .bgm-volume-panel{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}}
+@media(hover:none),(pointer:coarse){.bgm-volume-control:not([data-open=true]) .bgm-volume-panel{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-5px)}}
+/* Depth and physical lift on the four main cards. */
+.bgm-player,.countdown,nav a{position:relative;transition:transform .22s cubic-bezier(.2,.75,.25,1),box-shadow .22s ease,border-color .22s ease;transform-origin:center;box-shadow:0 5px #100d25,0 9px 16px #100d2540}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .bgm-player:hover,.countdown:hover,nav a:hover{z-index:2;transform:perspective(850px) translateY(-6px) rotateX(3deg) scale(1.025);border-color:#e7d5ff;box-shadow:0 10px #100d25,0 19px 27px #100d2580,inset 0 1px 0 #ffffff44}
+ .bgm-player:focus-within{z-index:3}
+ .countdown:active,nav a:active,.bgm-player:active:not(:has(button:active,input:active,a:active)){transform:perspective(850px) translateY(2px) scale(.99);box-shadow:0 2px #100d25,0 4px 8px #100d2544}
+}
+@media(prefers-reduced-motion:reduce){.bgm-player,.countdown,nav a,.bgm-volume-panel{transition:none}.bgm-player:hover,.countdown:hover,nav a:hover,nav a:active{transform:none}.bgm-volume-panel{transform:none}}
+
 @media(max-width:380px){.bgm-player{padding:12px}.bgm-top{gap:7px}.bgm-note{width:30px;height:30px}.bgm-buttons{gap:2px}}
 
 /* Fullscreen entry overlay: animate the canvas, veil and profile independently. */
@@ -128,11 +143,13 @@ html.entry-pending.entry-exiting #scene{animation:entry-scene-sharp .8s ease-out
   <div class="bgm-info"><a class="bgm-title" id="bgm-title" href="https://www.youtube.com/watch?v=zrBPHUKcKow" target="_blank" rel="noopener noreferrer" title="Open on YouTube" lang="th">จดหมายรัก (Sincerely Yours)</a><div class="bgm-subtitle" id="bgm-artist">Proo Thunwa</div></div>
   <div class="bgm-buttons">
    <button class="bgm-button bgm-play" id="bgm-play" type="button" data-playing="false" aria-label="Play" title="Play"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 12 7-12 7z" fill="currentColor" stroke="none"/></svg><svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14" stroke-width="3"/></svg></button>
+   <div class="bgm-volume-control" id="bgm-volume-control">
    <button class="bgm-button bgm-mute" id="bgm-mute" type="button" aria-pressed="false" aria-label="Mute" title="Mute"><svg class="volume-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm12 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><svg class="muted-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm13 0 5 6m0-6-5 6"/></svg></button>
+    <div class="bgm-volume-panel"><div class="bgm-volume-row"><input id="bgm-volume" class="bgm-seek" type="range" min="0" max="100" step="1" value="5" aria-label="Volume"><output id="bgm-volume-value" for="bgm-volume">5%</output></div></div>
+   </div>
   </div>
  </div>
  <div class="bgm-timeline"><span id="bgm-current">0:00</span><input id="bgm-seek" class="bgm-seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Music position" disabled><span id="bgm-duration">--:--</span></div>
- <div class="bgm-volume-row"><label for="bgm-volume">Volume</label><input id="bgm-volume" class="bgm-seek" type="range" min="0" max="100" step="1" value="5" aria-label="Volume"><output id="bgm-volume-value" for="bgm-volume">5%</output></div>
  <p class="bgm-message" id="bgm-message" role="status"></p>
  <audio id="bgm-audio" preload="auto" loop></audio>
 </section>
@@ -423,7 +440,25 @@ paint();
   if(wantsPlay||!audio.paused){++playRequest;wantsPlay=false;audio.pause();message.textContent='';sync();}
   else startPlayback();
  });
- mute.addEventListener('click',()=>{audio.muted=!audio.muted;saveAudioPreferences();sync();});
+ const volumeControl=el('bgm-volume-control');
+ const touchVolume=matchMedia('(hover: none), (pointer: coarse)');
+ mute.addEventListener('click',()=>{
+  audio.muted=!audio.muted;
+  if(touchVolume.matches)volumeControl.dataset.open='true';
+  saveAudioPreferences();sync();
+ });
+ document.addEventListener('pointerdown',event=>{
+  if(!volumeControl.contains(event.target)){
+   delete volumeControl.dataset.open;
+   if(volumeControl.contains(document.activeElement))document.activeElement.blur();
+  }
+ });
+ volumeControl.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){
+   delete volumeControl.dataset.open;
+   if(volumeControl.contains(document.activeElement))document.activeElement.blur();
+  }
+ });
  volume.addEventListener('input',()=>{audio.volume=Number(volume.value)/100;if(audio.volume>0&&audio.muted)audio.muted=false;saveAudioPreferences();sync();});
  // Every new page load requires one explicit gesture. Start audio within that gesture.
  el('bgm-enter').addEventListener('click',()=>{
