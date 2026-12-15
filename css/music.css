@@ -1,0 +1,29 @@
+/* Background music player */
+.bgm-player{margin:17px auto 0;padding:13px 15px 12px;text-align:left;background:#191432cf;border:2px solid #ffffff50;border-radius:18px;box-shadow:0 5px #100d25}
+.bgm-top{display:flex;align-items:center;gap:10px}
+.bgm-note{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:10px;background:#ffffff15;color:#c6a2ff}
+.bgm-info{flex:1;min-width:0}.bgm-title{display:block;font-size:14px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;transition:none;text-decoration:none}.bgm-title:hover,.bgm-title:active{transform:none;text-decoration:underline}.bgm-subtitle{font-size:11px;color:#d6cfea;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bgm-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bgm-buttons{display:flex;align-items:center;gap:5px;flex:none}
+.bgm-button{display:grid;place-items:center;width:34px;height:34px;padding:0;background:transparent;border:1px solid transparent;border-radius:9px;color:#fff8ec;cursor:pointer}
+.bgm-button:hover{background:#ffffff15;border-color:#ffffff50}.bgm-button:disabled{opacity:.45;cursor:default}
+.bgm-button svg,.bgm-note svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bgm-play{background:#c6a2ff;color:#191432;border-color:#c6a2ff;width:38px;height:38px;border-radius:50%}.bgm-play:hover{background:#e7d5ff;color:#191432}
+.bgm-play .pause-icon,.bgm-play[data-playing=true] .play-icon,.bgm-mute .muted-icon,.bgm-mute[aria-pressed=true] .volume-icon{display:none}
+.bgm-play[data-playing=true] .pause-icon,.bgm-mute[aria-pressed=true] .muted-icon{display:block}
+.bgm-timeline{display:grid;grid-template-columns:4ch minmax(0,1fr) 4ch;align-items:center;gap:9px;margin-top:9px;font-size:11px;color:#d6cfea;font-variant-numeric:tabular-nums}
+.bgm-timeline>span:last-child{text-align:right}
+.bgm-seek{appearance:none;-webkit-appearance:none;width:100%;height:22px;margin:0;background:transparent;cursor:pointer;--progress:0%}
+.bgm-seek::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(to right,#c6a2ff 0 var(--progress),#ffffff24 var(--progress) 100%)}
+.bgm-seek::-moz-range-track{height:5px;border-radius:5px;background:linear-gradient(to right,#c6a2ff 0 var(--progress),#ffffff24 var(--progress) 100%)}
+.bgm-seek::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff8ec;margin-top:-3.5px;border:none}
+.bgm-seek::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff8ec;border:none}
+.bgm-seek:disabled{cursor:default;opacity:.5}.bgm-message{margin:6px 0 0;font-size:11px;color:#d6cfea;line-height:1.4}.bgm-message:empty{display:none}
+/* Volume popover: keep the pointer path continuous between speaker and slider. */
+.bgm-volume-control{position:relative;display:flex;align-items:center;flex:none}
+.bgm-volume-panel{position:absolute;right:0;top:100%;z-index:5;width:158px;padding-top:0;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-5px);transition:opacity .18s ease,transform .18s ease,visibility .18s}
+.bgm-volume-row{display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center;gap:8px;padding:9px 12px;background:#211938;border:1px solid #ffffff50;border-radius:10px;box-shadow:0 5px 14px #100d2599;font-size:11px;color:#d6cfea;font-variant-numeric:tabular-nums}
+.bgm-volume-row output{text-align:right}
+.bgm-volume-control:focus-within .bgm-volume-panel,.bgm-volume-control[data-open=true] .bgm-volume-panel{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+@media(hover:hover) and (pointer:fine){.bgm-volume-control:hover .bgm-volume-panel{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}}
+@media(hover:none),(pointer:coarse){.bgm-volume-control:not([data-open=true]) .bgm-volume-panel{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-5px)}}

@@ -1,0 +1,11 @@
+/* 30-day countdown */
+.countdown{margin:18px auto 0;padding:14px 15px 12px;background:#191432cf;border:2px solid #ffffff50;border-radius:18px;box-shadow:0 5px #100d25}
+.countdown-title{margin:0 0 10px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#ded3ff}
+.countdown-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.countdown-unit{padding:8px 2px;background:#ffffff0b;border:1px solid #ffffff24;border-radius:9px}
+.countdown-value{display:block;font:700 clamp(20px,6vw,30px)/1.1 Consolas,'Courier New',monospace;font-variant-numeric:tabular-nums;color:#fff8ec}
+.countdown-label{display:block;margin-top:4px;color:#d6cfea;font-size:10px;letter-spacing:.6px;text-transform:uppercase}
+.countdown-track{height:4px;margin-top:12px;border-radius:4px;background:#ffffff20;overflow:hidden}
+.countdown-fill{height:100%;width:0;background:#c6a2ff;border-radius:4px}
+.countdown-elapsed{margin:8px 0 0;color:#d6cfea;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums}
+

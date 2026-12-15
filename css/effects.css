@@ -1,0 +1,103 @@
+/* Depth and physical lift on the four main cards. */
+.bgm-player,.countdown,nav a{position:relative;transition:transform .22s cubic-bezier(.2,.75,.25,1),box-shadow .22s ease,border-color .22s ease;transform-origin:center;box-shadow:0 5px #100d25,0 9px 16px #100d2540}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .bgm-player:hover,.countdown:hover,nav a:hover{z-index:2;transform:perspective(850px) translateY(-6px) rotateX(3deg) scale(1.025);border-color:#e7d5ff;box-shadow:0 10px #100d25,0 19px 27px #100d2580,inset 0 1px 0 #ffffff44}
+ .bgm-player:focus-within{z-index:3}
+ .countdown:active,nav a:active,.bgm-player:active:not(:has(button:active,input:active,a:active)){transform:perspective(850px) translateY(2px) scale(.99);box-shadow:0 2px #100d25,0 4px 8px #100d2544}
+}
+@media(prefers-reduced-motion:reduce){.bgm-player,.countdown,nav a,.bgm-volume-panel{transition:none}.bgm-player:hover,.countdown:hover,nav a:hover,nav a:active{transform:none}.bgm-volume-panel{transform:none}}
+
+@media(max-width:380px){.bgm-player{padding:12px}.bgm-top{gap:7px}.bgm-note{width:30px;height:30px}.bgm-buttons{gap:2px}}
+
+/* Fullscreen entry overlay: animate the canvas, veil and profile independently. */
+html.entry-pending{overflow:hidden}
+html.entry-pending main{visibility:hidden;opacity:0;transform:translateY(20px)}
+html.entry-pending #scene{filter:blur(12px)}
+html.entry-pending.entry-exiting main{visibility:visible;animation:entry-profile-in .65s ease-out .15s both}
+html.entry-pending.entry-exiting #scene{animation:entry-scene-sharp .8s ease-out both}
+.bgm-entry{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;width:100%;height:100%;margin:0;padding:0;border:0;background:rgba(14,12,28,.68);color:#fff8ec;overflow:hidden}
+.bgm-entry[hidden]{display:none!important}
+.bgm-entry button{display:grid;place-items:center;width:100%;height:100%;margin:0;padding:24px;border:0;background:transparent;color:#fff8ec;font:700 clamp(26px,5vw,42px)/1.3 Segoe UI,Tahoma,sans-serif;text-shadow:0 2px 12px #100d25;cursor:pointer;transition:color .18s}
+.bgm-entry button span{display:block;animation:entry-text-in .6s ease-out both}
+.bgm-entry.is-exiting{animation:entry-veil-out .8s ease-out both}
+.bgm-entry.is-exiting button span{animation:entry-text-out .32s ease-out both}
+.bgm-entry.is-exiting button{cursor:default;pointer-events:none}
+.bgm-entry button:hover{color:#e7d5ff}
+.bgm-entry button:focus-visible{outline:none}
+.bgm-entry button:focus-visible span{outline:none}
+@keyframes entry-text-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes entry-text-out{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-6px)}}
+@keyframes entry-veil-out{from{opacity:1}to{opacity:0}}
+@keyframes entry-scene-sharp{from{filter:blur(12px)}to{filter:blur(0px)}}
+@keyframes entry-profile-in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.bgm-entry button span,.bgm-entry.is-exiting,.bgm-entry.is-exiting button span,html.entry-pending.entry-exiting main,html.entry-pending.entry-exiting #scene{animation:none}}
+/* Anonymous unique browser counter */
+.visitor-counter{display:flex;align-items:center;justify-content:center;gap:7px;margin:18px auto 0;color:#fff8ec;font-size:12px;font-weight:600;text-shadow:0 1px 4px #100d25;font-variant-numeric:tabular-nums}
+.visitor-counter svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* Experimental visual enhancements: no network requests or added dependencies. */
+#ambient{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;image-rendering:pixelated}
+html.entry-pending #ambient{filter:blur(12px)}
+html.entry-pending.entry-exiting #ambient{animation:entry-scene-sharp .8s ease-out both}
+/* Full-width spectrum behind the profile, anchored to the viewport bottom. */
+#bgm-visualizer{position:fixed;left:0;bottom:0;width:100%;height:clamp(120px,27vh,300px);height:clamp(120px,27svh,300px);z-index:-1;pointer-events:none;image-rendering:pixelated;opacity:.82}
+#bgm-visualizer[hidden]{display:none!important}
+html.entry-pending #bgm-visualizer{opacity:0}
+@media(prefers-reduced-motion:reduce){#bgm-visualizer{display:none!important}}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .bgm-player:hover,.countdown:hover,nav a:hover{
+  transform:perspective(850px) translateY(-6px) rotateX(var(--tilt-x,3deg)) rotateY(var(--tilt-y,0deg)) scale(1.025);
+  background-image:radial-gradient(ellipse at var(--light-x,50%) var(--light-y,20%),#e7d5ff29,transparent 68%);
+ }
+ .bgm-player:focus-within{z-index:3}
+ .countdown:active,nav a:active,.bgm-player:active:not(:has(button:active,input:active,a:active)){transform:perspective(850px) translateY(2px) scale(.99)}
+}
+@media(prefers-reduced-motion:reduce){#ambient{display:none}html.entry-pending.entry-exiting #ambient{animation:none}}
+
+/* Layered scenery, soft music-driven light and the deadline finale. */
+#audio-glow{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 74%,#ffd2aa65 0%,#eaa5ff3a 32%,transparent 70%);transition:opacity .16s linear}
+html.entry-pending #audio-glow{visibility:hidden}
+.countdown-finale{margin:10px 0 0;font:italic 15px/1.4 Georgia,serif;color:#ffe6bf}
+.countdown-finale[hidden]{display:none!important}
+.countdown.is-complete{border-color:#e7d5ffb0}
+.countdown.is-complete .countdown-fill{background:linear-gradient(90deg,#c6a2ff,#ffe6bf)}
+.countdown.is-complete::after{content:"";position:absolute;inset:-2px;border:2px solid #ffe6bf;border-radius:inherit;opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.entry-pending) .countdown.is-complete::after{animation:deadline-halo 2.4s ease-out both}
+ html:not(.entry-pending) .countdown.is-complete .countdown-finale{animation:deadline-message .9s ease-out both}
+}
+@keyframes deadline-halo{0%{opacity:0;transform:scale(1)}20%{opacity:.8}100%{opacity:0;transform:scale(1.07)}}
+@keyframes deadline-message{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#audio-glow{display:none;transition:none}}
+
+/* Idle viewing mode: leave the landscape and music running. */
+html:not(.entry-pending) main{transition:opacity .75s ease}
+html:not(.entry-pending) main.is-idle{opacity:.08;pointer-events:none}
+@media(prefers-reduced-motion:reduce){html:not(.entry-pending) main{transition:none}}
+
+/* Pixel cursor: preserve native text, disabled and slider behavior. */
+@media(hover:hover) and (pointer:fine){
+ body{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23211638%22%20d%3D%22M2%201H5V3H7V5H9V7H11V9H13V11H15V13H11V16H13V21H9V19H7V15H5V17H2Z%22%2F%3E%3Cpath%20fill%3D%22%23fff2d9%22%20d%3D%22M3%203H5V5H7V7H9V9H11V11H13V12H9V16H11V19H9V16H7V13H5V15H3Z%22%2F%3E%3Cpath%20fill%3D%22%23c6a2ff%22%20d%3D%22M3%204H5V6H7V8H9V10H11V12H8V13H3Z%22%2F%3E%3C%2Fsvg%3E") 2 1,auto}
+ a,button:not(:disabled),.secret,.bgm-entry button:not(:disabled){cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23211638%22%20d%3D%22M8%201H12V8H14V6H17V8H20V10H22V17H20V22H8V19H6V16H4V12H7V14H8Z%22%2F%3E%3Cpath%20fill%3D%22%23fff2d9%22%20d%3D%22M9%203H11V12H13V9H16V11H19V12H20V17H18V20H10V18H8V15H6V13H7V16H9Z%22%2F%3E%3Cpath%20fill%3D%22%23c6a2ff%22%20d%3D%22M10%2017H18V20H10Z%22%2F%3E%3C%2Fsvg%3E") 9 2,pointer}
+}
+@media(prefers-reduced-motion:no-preference){
+ .bgm-player::before,.countdown::before,nav a::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 1px #e6c6ff,0 0 15px 2px #c6a2ff;
+  opacity:var(--bass-pulse,0);
+ }
+}
+
+/* Local clock, returning visitor greeting and outgoing navigation. */
+.live-clock{margin:7px auto 0;color:#fff8ecc9;font:12px/1.4 Consolas,'Courier New',monospace;letter-spacing:1.2px;text-shadow:0 1px 4px #100d25}
+.entry-welcome{display:block;margin:0 0 12px;color:#e7d5ff;font:400 clamp(14px,2vw,19px)/1.4 Georgia,serif;font-style:italic}
+.entry-welcome[hidden]{display:none!important}
+#exit-veil{position:fixed;inset:0;z-index:1001;background:#100d25;opacity:0;pointer-events:none;transition:opacity .35s ease}
+#exit-veil.is-leaving{opacity:1;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){#exit-veil{transition:none}}
+
+/* Subtle music-reactive edge light; no input interception. */
+#screen-edge-glow{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;box-shadow:inset 0 0 42px 8px #c6a2ff,inset 0 0 12px #ffe5c4;transition:opacity .12s linear}
+html.entry-pending #screen-edge-glow{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#screen-edge-glow{display:none;transition:none}}
+

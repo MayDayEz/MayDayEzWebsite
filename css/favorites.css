@@ -1,0 +1,79 @@
+/* Favorite songs share the actual BGM player component and all of its styling. */
+.favorite-open{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:11px auto 0;padding:7px 13px;background:#19143290;border:1px solid #ffffff40;border-radius:10px;color:#fff8ec;font:600 12px/1.4 Segoe UI,Tahoma,sans-serif;cursor:pointer}
+.favorite-open:hover{background:#35254e;border-color:#e7d5ff}
+.favorite-open svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+#favorite-dialog{position:fixed;inset:0;margin:auto;width:min(calc(var(--favorite-card-width,408px) + 34px),calc(100vw - 6px));max-height:calc(100vh - 32px);max-height:calc(100svh - 32px);padding:16px;background:#191432f2;color:#fff8ec;border:1px solid #c6a2ff66;border-radius:18px;box-shadow:0 6px #100d25,0 18px 50px #100d2570;overflow:auto;scrollbar-width:none;text-align:left}
+#favorite-dialog::-webkit-scrollbar{display:none}
+#favorite-dialog::backdrop{background:#100d2599;backdrop-filter:blur(5px)}
+#favorite-dialog[open]{animation:fav-enter .22s ease-out}
+@keyframes fav-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.favorite-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.favorite-heading{display:flex;align-items:center;gap:10px;min-width:0}
+.favorite-heading-icon{width:34px;height:34px;flex:none;display:grid;place-items:center;background:#c6a2ff20;border:1px solid #c6a2ff40;border-radius:10px;color:#e7d5ff}
+.favorite-heading-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.favorite-header h2{margin:0;font-size:18px;line-height:1.3;letter-spacing:-.3px}
+.favorite-count{display:block;margin-top:2px;font-size:10px;color:#c8bbdf;letter-spacing:1px;text-transform:uppercase}
+.favorite-close{display:grid;place-items:center;padding:0;flex:none;border:1px solid #ffffff45;border-radius:9px;background:#ffffff10;color:inherit;width:32px;height:32px;font-size:21px;line-height:1;cursor:pointer}
+.favorite-subtitle{color:#d6cfea;font-size:11px;line-height:1.5;margin:10px 0 13px}
+.favorite-list{display:grid;gap:17px;padding-bottom:7px}
+.favorite-list .bgm-player{width:100%;margin:0;min-height:var(--favorite-card-height,0px)}
+.bgm-note{overflow:hidden;position:relative}
+.bgm-note img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.favorite-list .bgm-player.is-previewing{border-color:#c6a2ff}
+/* Favorite clips use a real Play/Stop button; the main player retains Play/Pause. */
+.favorite-card .bgm-play:disabled{opacity:.45;cursor:default}
+.favorite-open[aria-expanded=true]{background:#35254e;border-color:#c6a2ff}
+.favorite-list .bgm-player:last-child .bgm-volume-panel{top:auto;bottom:100%;padding-bottom:3px}
+.favorite-status{margin:10px 0 0;color:#d6cfea;font-size:11px;line-height:1.4}
+.favorite-status:empty{margin:0;min-height:0}
+@media(min-width:1440px){
+ #favorite-dialog[open]:not(:modal){inset:auto;top:var(--favorite-top,12px);left:var(--favorite-left,12px);margin:0;width:calc(var(--favorite-card-width,408px) + 24px);max-height:calc(100svh - var(--favorite-top,12px) - 12px);padding:12px;background:transparent;backdrop-filter:none;border:0;box-shadow:none;transition:opacity .75s ease}
+ #favorite-dialog[open]:not(:modal) .favorite-list{width:var(--favorite-card-width,408px)}
+ html:has(main.is-idle) #favorite-dialog[open]:not(:modal){opacity:.08;pointer-events:none}
+}
+@media(prefers-reduced-motion:reduce){#favorite-dialog[open]{animation:none;transition:none!important}}
+
+/* The toggle belongs beside the main music card, not below the profile links. */
+.bgm-anchor{position:relative;margin:17px auto 0;display:flow-root}
+.bgm-anchor>.bgm-player{margin:0}
+.favorite-toggle-label{display:inline-flex;gap:3px}
+@media(min-width:560px){
+ .bgm-anchor>.favorite-open{position:absolute;right:calc(100% + 10px);top:0;bottom:0;width:42px;margin:0;padding:6px 3px;flex-direction:column;gap:6px;background:#191432cf;border:2px solid #ffffff50;border-radius:12px;box-shadow:0 5px #100d25,0 9px 16px #100d2540;font-size:10px;line-height:1.2}
+ .bgm-anchor>.favorite-open:hover,.bgm-anchor>.favorite-open[aria-expanded=true]{background:#35254e;border-color:#c6a2ff}
+ .favorite-toggle-label{flex-direction:column;gap:1px}
+ .bgm-anchor>.favorite-open svg{width:19px;height:19px;color:#c6a2ff}
+}
+
+/* Trial 03: vertical Card Carousel. Full-sized center card, cropped neighbors, no overlap. */
+.favorite-header-actions{display:flex;align-items:center;gap:7px;flex:none}
+.favorite-deck{position:relative;--stack-card-height:var(--favorite-card-height,98px);--flow-peek:52px;--carousel-gap:14px;--carousel-slot:calc(var(--flow-peek) + var(--carousel-gap))}
+.favorite-deck .favorite-list{position:relative;display:block;width:100%;padding:0;height:0}
+.favorite-deck .favorite-card{position:absolute;left:0;width:100%;margin:0}
+.favorite-scroll{position:relative;margin:0 -12px;padding:8px 12px 8px;overflow:hidden}
+.favorite-deck.is-expanded[data-has-songs=true] .favorite-list{height:calc(var(--stack-card-height) + 2 * var(--carousel-slot))}
+.favorite-deck.is-expanded .favorite-card{top:var(--carousel-slot);opacity:1;z-index:4;transform-origin:center;transition:top .34s cubic-bezier(.2,.75,.25,1),opacity .24s,transform .22s,border-color .22s,box-shadow .22s}
+.favorite-deck.is-expanded .favorite-card[data-flow=active]:hover{z-index:5}
+.favorite-deck.is-expanded .favorite-card[data-flow=active]:focus-within{z-index:6}
+.favorite-deck.is-expanded .favorite-card:is([data-flow=prev],[data-flow=next]){opacity:.65;z-index:1;pointer-events:none;transform:none}
+.favorite-deck.is-expanded .favorite-card[data-flow=prev]{top:calc(var(--flow-peek) - var(--stack-card-height))}
+.favorite-deck.is-expanded .favorite-card[data-flow=next]{top:calc(var(--stack-card-height) + var(--carousel-slot) + var(--carousel-gap))}
+.favorite-deck.is-expanded .favorite-card[data-flow=prev] .bgm-top{position:absolute;left:15px;right:15px;bottom:7px}
+.favorite-deck.is-expanded .favorite-card:is([data-flow=prev],[data-flow=next]) .bgm-buttons{visibility:hidden}
+.favorite-deck.is-expanded .favorite-card[data-flow=prev] .bgm-timeline{visibility:hidden}
+.favorite-deck.is-expanded .favorite-card[data-flow=hidden]{top:calc(var(--carousel-slot) + var(--carousel-distance,2) * (var(--stack-card-height) + var(--carousel-gap)));z-index:0;opacity:0;visibility:hidden;pointer-events:none;transform:none}
+.favorite-flow-edge{position:absolute;z-index:3;left:12px;right:12px;height:calc(var(--flow-peek) + 5px);display:flex;align-items:center;justify-content:flex-end;gap:8px;background:transparent;color:#fff8ec;border:0;padding:0 18px;font:600 11px/1.3 Segoe UI,Tahoma,sans-serif;cursor:pointer;text-shadow:0 1px 4px #100d25}
+.favorite-flow-edge[hidden]{display:none!important}
+.favorite-flow-edge:hover{color:#e4c9ff;background:#c6a2ff12}
+.favorite-flow-edge span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.favorite-flow-edge svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+#favorite-flow-prev{top:3px;border-radius:0 0 18px 18px}
+#favorite-flow-next{top:calc(8px + var(--carousel-slot) + var(--stack-card-height) + var(--carousel-gap));border-radius:18px 18px 0 0}
+.favorite-deck.is-expanded .favorite-card[data-flow=active] .bgm-volume-panel{top:auto;bottom:100%;padding-bottom:3px}
+@media(prefers-reduced-motion:reduce){.favorite-deck.is-expanded .favorite-card{transition:none!important}}
+.favorite-snap-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:7px auto 3px;color:#d6cfea;font:600 11px/1.4 Segoe UI,Tahoma,sans-serif}
+.favorite-snap-controls[hidden]{display:none!important}
+.favorite-snap-controls button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid #ffffff45;border-radius:8px;background:#191432cf;color:#fff8ec;cursor:pointer}
+.favorite-snap-controls button:hover:not(:disabled){background:#35254e;border-color:#c6a2ff}
+.favorite-snap-controls button:disabled{opacity:.35;cursor:default}
+.favorite-snap-controls svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+.favorite-snap-range{min-width:78px;text-align:center;color:#fff8ec;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #100d25,0 0 5px #100d25}

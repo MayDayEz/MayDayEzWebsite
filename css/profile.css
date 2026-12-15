@@ -1,0 +1,11 @@
+/* Live Discord profile */
+.profile-avatar{position:relative;width:112px;height:112px;display:grid;place-items:center;margin:0 auto 10px;border-radius:50%;background:#191432cf;border:3px solid #e7d5ff;box-shadow:0 5px #311a56,0 0 22px #d5adff55}
+.profile-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.profile-dot{position:absolute;bottom:1px;right:1px;width:23px;height:23px;border:4px solid #211638;border-radius:50%;background:#8790a0}
+.profile-dot[data-status=online]{background:#23a55a}.profile-dot[data-status=idle]{background:#f0b232}.profile-dot[data-status=dnd]{background:#f23f43}
+.profile-avatar [hidden]{display:none!important}
+.profile-status{display:flex;align-items:center;justify-content:center;gap:9px;margin:-4px 0 8px;color:#fff8ec;font-size:17px;font-weight:600;text-shadow:0 1px 4px #100d25,0 1px 6px #100d25}
+.profile-status::before{content:"";width:12px;height:12px;flex:none;border-radius:50%;background:#8790a0;box-shadow:0 0 0 2px #21163866}
+.profile-status[data-status=online]::before{background:#23a55a}.profile-status[data-status=idle]::before{background:#f0b232}.profile-status[data-status=dnd]::before{background:#f23f43}
+@media(max-height:800px){body{padding-top:20px;padding-bottom:20px}.profile-avatar{width:84px;height:84px}.profile-avatar img{width:100%;height:100%}h1{font-size:clamp(40px,10vw,56px)}nav{margin-top:18px}}
+
