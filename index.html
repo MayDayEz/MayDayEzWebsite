@@ -238,6 +238,29 @@ html.entry-pending #screen-edge-glow{visibility:hidden}
  .favorite-toggle-label{flex-direction:column;gap:1px}
  .bgm-anchor>.favorite-open svg{width:19px;height:19px;color:#c6a2ff}
 }
+
+/* A single collection deck: the same music cards fold behind the first card. */
+.favorite-header-actions{display:flex;align-items:center;gap:7px;flex:none}
+.favorite-stack-collapse{padding:6px 9px;border:1px solid #ffffff45;border-radius:9px;background:#191432cf;color:inherit;font:600 11px/1.4 Segoe UI,Tahoma,sans-serif;cursor:pointer}
+.favorite-stack-collapse:hover{border-color:#c6a2ff;background:#35254e}
+.favorite-stack-collapse[hidden],.favorite-stack-open[hidden]{display:none!important}
+.favorite-deck{position:relative;--stack-count:0;--stack-depth:0;--stack-card-height:var(--favorite-card-height,98px);--stack-gap:17px;--stack-step:12px;padding-bottom:0}
+.favorite-deck[data-has-songs=true]:not(.is-expanded){padding-bottom:30px}
+.favorite-deck .favorite-list{position:relative;display:block;width:100%;padding:0;height:0;transition:height .36s cubic-bezier(.2,.75,.25,1)}
+.favorite-deck[data-has-songs=true] .favorite-list{height:calc(var(--stack-card-height) + var(--stack-depth)*var(--stack-step) + 9px)}
+.favorite-deck.is-expanded[data-has-songs=true] .favorite-list{height:calc(var(--stack-count)*var(--stack-card-height) + (var(--stack-count) - 1)*var(--stack-gap) + 13px)}
+.favorite-deck .favorite-card{position:absolute;left:0;width:100%;margin:0;top:calc(var(--stack-depth-index)*var(--stack-step));scale:calc(1 - var(--stack-depth-index)*.035);transform-origin:50% 0;z-index:calc(100 - var(--stack-index));transition:top .36s cubic-bezier(.2,.75,.25,1),scale .36s cubic-bezier(.2,.75,.25,1),opacity .22s,transform .22s cubic-bezier(.2,.75,.25,1),box-shadow .22s,border-color .22s}
+.favorite-deck:not(.is-expanded) .favorite-card{pointer-events:none;transform:none;background:#191432;opacity:1}
+.favorite-deck:not(.is-expanded) .favorite-card:not(:first-child)>*{visibility:hidden}
+.favorite-deck:not(.is-expanded) .favorite-card[data-stack-hidden=true]{opacity:0;visibility:hidden}
+.favorite-deck.is-expanded .favorite-card{top:calc(var(--stack-index)*(var(--stack-card-height) + var(--stack-gap)));scale:1;transform-origin:center;z-index:auto;opacity:1}
+.favorite-deck.is-expanded .favorite-card:hover{z-index:2}
+.favorite-deck.is-expanded .favorite-card:focus-within{z-index:3}
+.favorite-stack-open{position:absolute;inset:0;z-index:110;display:flex;align-items:flex-end;justify-content:center;padding:0;border:0;border-radius:18px;background:transparent;color:#fff8ec;cursor:pointer}
+.favorite-stack-label{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border:1px solid #ffffff45;border-radius:999px;background:#191432e8;font:600 11px/1.4 Segoe UI,Tahoma,sans-serif;letter-spacing:.2px;box-shadow:0 3px #100d25}
+.favorite-stack-open:hover .favorite-stack-label{background:#35254e;border-color:#c6a2ff;color:#fff8ec}
+.favorite-stack-label svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8}
+@media(prefers-reduced-motion:reduce){.favorite-deck .favorite-list,.favorite-deck .favorite-card{transition:none!important}}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div id="audio-glow" aria-hidden="true"></div>
@@ -300,9 +323,12 @@ html.entry-pending #screen-edge-glow{visibility:hidden}
 </main>
 
 <dialog id="favorite-dialog" aria-labelledby="favorite-title" lang="en">
- <div class="favorite-header"><div class="favorite-heading"><span class="favorite-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3h3m12 1a3 3 0 1 1-3-3h3M9 9l12-2"/></svg></span><div><h2 id="favorite-title">Favorite Songs</h2><span id="favorite-count" class="favorite-count">My collection</span></div></div><button class="favorite-close" id="favorite-close" type="button" aria-label="Close">×</button></div>
- <p class="favorite-subtitle">A little collection of songs I love.<br><span id="favorite-hint">Hover a song to preview.</span></p>
- <div class="favorite-list" id="favorite-list"></div>
+ <div class="favorite-header"><div class="favorite-heading"><span class="favorite-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3h3m12 1a3 3 0 1 1-3-3h3M9 9l12-2"/></svg></span><div><h2 id="favorite-title">Favorite Songs</h2><span id="favorite-count" class="favorite-count">My collection</span></div></div><div class="favorite-header-actions"><button class="favorite-stack-collapse" id="favorite-stack-collapse" type="button" aria-controls="favorite-list" aria-expanded="false" hidden>Stack ↑</button><button class="favorite-close" id="favorite-close" type="button" aria-label="Close">×</button></div></div>
+ <p class="favorite-subtitle">A little collection of songs I love.<br><span id="favorite-hint">Click the stack to reveal songs.</span></p>
+ <div class="favorite-deck" id="favorite-deck" data-has-songs="false">
+  <div class="favorite-list" id="favorite-list"></div>
+  <button type="button" class="favorite-stack-open" id="favorite-stack-open" aria-controls="favorite-list" aria-expanded="false" hidden><span class="favorite-stack-label"><span id="favorite-stack-label">View songs</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></span></button>
+ </div>
  <p class="favorite-status" id="favorite-status" role="status"></p>
 </dialog>
 <div id="exit-veil" aria-hidden="true"></div>
@@ -1043,6 +1069,42 @@ paint();
  const preview=new Audio();preview.preload='none';preview.loop=false;
  const favoritePointer=matchMedia('(hover: hover) and (pointer: fine)');
  let favoriteRows=[],favoritesLoaded=false,favoritesLoading=false,previewRow=null,hoverTimer=0,previewRevision=0,resumeBGM=false,previewSession=false;
+ const favoriteDeck=el('favorite-deck'),stackOpen=el('favorite-stack-open'),stackCollapse=el('favorite-stack-collapse');
+ let deckExpanded=false,deckReady=false,deckTimer=0;
+ function refreshDeckHint(){
+  el('favorite-hint').textContent=!deckExpanded?'Click the stack to reveal songs.':favoritePointer.matches?'Hover a song to preview.':'Hover previews require a mouse. Tap a title to open YouTube.';
+ }
+ function updateDeckCards(){
+  const count=favoriteRows.length;
+  favoriteDeck.dataset.hasSongs=String(count>0);
+  favoriteDeck.style.setProperty('--stack-count',String(count));
+  favoriteDeck.style.setProperty('--stack-depth',String(Math.min(2,Math.max(0,count-1))));
+  el('favorite-stack-label').textContent='View '+count+(count===1?' song':' songs');
+  favoriteRows.forEach((row,i)=>{
+   row.node.style.setProperty('--stack-index',String(i));
+   row.node.style.setProperty('--stack-depth-index',String(Math.min(i,2)));
+   row.node.dataset.stackHidden=String(i>2);
+   row.node.inert=!deckExpanded;
+  });
+  stackOpen.hidden=deckExpanded||!count;stackCollapse.hidden=!deckExpanded||!count;
+  stackOpen.setAttribute('aria-expanded',String(deckExpanded));stackCollapse.setAttribute('aria-expanded',String(deckExpanded));
+ }
+ function setDeckExpanded(expanded,focus=false){
+  clearTimeout(deckTimer);deckTimer=0;deckReady=false;
+  if(!expanded){cancelHover();if(previewRow||previewSession)stopPreview();favoriteDialog.scrollTop=0;}
+  deckExpanded=expanded;
+  favoriteDeck.classList.toggle('is-expanded',expanded);
+  updateDeckCards();refreshDeckHint();
+  if(expanded){
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)deckReady=true;
+   else deckTimer=setTimeout(()=>{deckTimer=0;deckReady=deckExpanded&&favoriteDialog.open;},380);
+  }
+  if(focus)(expanded?stackCollapse:stackOpen).focus({preventScroll:true});
+  queueFavoritePosition();
+ }
+ stackOpen.addEventListener('click',()=>{if(favoriteDialog.open&&favoriteRows.length)setDeckExpanded(true,true);});
+ stackCollapse.addEventListener('click',()=>setDeckExpanded(false,true));
+
 
  // Clone the live BGM markup, retaining shared classes, SVGs and accessibility.
  // Snapshot before cloning any favorite; all per-card IDs are rewritten.
@@ -1095,7 +1157,7 @@ paint();
   }
  }
  async function playPreview(row){
-  cancelHover();if(!favoriteDialog.open||!row.available||!favoritePointer.matches||!row.node.matches(':hover'))return;
+  cancelHover();if(!favoriteDialog.open||!deckExpanded||!deckReady||!row.available||!favoritePointer.matches||!row.node.matches(':hover'))return;
   if(previewRow===row)return;
   if(audio.muted||audio.volume===0){favoriteStatus.textContent='Unmute or increase the music volume to preview.';return;}
   stopPreview(false);
@@ -1134,9 +1196,9 @@ paint();
   // The same play/pause SVG and dimensions, but a passive state indicator, not a button.
   const indicator=document.createElement('span');indicator.className=row.button.className;indicator.id=row.button.id;indicator.innerHTML=row.button.innerHTML;indicator.dataset.playing='false';indicator.dataset.unavailable='true';indicator.setAttribute('aria-hidden','true');row.button.replaceWith(indicator);row.button=indicator;row.message.textContent='';
   delete row.control.dataset.open;
-  favoriteRows.push(row);favoriteList.append(node);updateFavoriteRows();
+  favoriteRows.push(row);favoriteList.append(node);updateDeckCards();updateFavoriteRows();
   node.addEventListener('pointerenter',event=>{
-   if(!favoritePointer.matches||event.pointerType!=='mouse'||!row.available)return;
+   if(!deckExpanded||!deckReady||!favoritePointer.matches||event.pointerType!=='mouse'||!row.available)return;
    cancelHover();row.message.textContent='';hoverTimer=setTimeout(()=>{
     hoverTimer=0;if(node.matches(':hover'))void playPreview(row);
    },500);
@@ -1185,7 +1247,7 @@ paint();
     favoriteStatus.textContent='Loading favorite songs…';
     const response=await fetch('./music/favorites.json',{cache:'no-store'});if(!response.ok)throw Error('Unavailable');
     const list=await response.json();if(!Array.isArray(list))throw Error('Invalid favorites');
-    favoriteList.replaceChildren();favoriteRows=[];for(const song of list)makeFavorite(song);favoritesLoaded=true;el('favorite-count').textContent=String(favoriteRows.length).padStart(2,'0')+(favoriteRows.length===1?' song':' songs');
+    favoriteList.replaceChildren();favoriteRows=[];updateDeckCards();for(const song of list)makeFavorite(song);favoritesLoaded=true;el('favorite-count').textContent=String(favoriteRows.length).padStart(2,'0')+(favoriteRows.length===1?' song':' songs');
    }
    queueFavoritePosition();
    await Promise.all(favoriteRows.map(checkFavoriteFile));
@@ -1207,7 +1269,7 @@ paint();
   // Use the untransformed anchor, not the hovering/tilting card's rectangle.
   const anchor=musicAnchor.getBoundingClientRect(),toggle=favoriteToggle.getBoundingClientRect();
   const left=Math.max(8,toggle.left-10-width-12);
-  const headerHeight=favoriteList.offsetTop;
+  const headerHeight=favoriteDeck.offsetTop;
   const viewportHeight=document.documentElement.clientHeight;
   const maxTop=Math.max(12,viewportHeight-headerHeight-height-24);
   const top=Math.max(12,Math.min(maxTop,anchor.top-headerHeight));
@@ -1227,9 +1289,10 @@ paint();
  function openFavorites(){
   if(favoriteDialog.open||root.classList.contains('entry-pending'))return;
   if(favoriteWide.matches)favoriteDialog.show();else favoriteDialog.showModal();
-  syncFavoriteToggle();positionFavoriteCards();void loadFavorites();
+  setDeckExpanded(false);syncFavoriteToggle();positionFavoriteCards();void loadFavorites();
  }
  function closeFavorites(){
+  setDeckExpanded(false);
   if(favoriteDialog.open)favoriteDialog.close();
   cancelHover();if(previewRow||previewSession)stopPreview();
   syncFavoriteToggle();
@@ -1244,13 +1307,13 @@ paint();
  favoriteToggle.addEventListener('click',()=>{if(favoriteDialog.open)closeFavorites();else openFavorites();});
  el('favorite-close').addEventListener('click',closeFavorites);
  favoriteDialog.addEventListener('click',event=>{if(favoriteDialog.matches(':modal')&&event.target===favoriteDialog){const r=favoriteDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeFavorites();}});
- favoriteDialog.addEventListener('close',()=>{if(favoriteDialog.open)return;cancelHover();if(previewRow||previewSession)stopPreview();syncFavoriteToggle();favoriteToggle.focus({preventScroll:true});});
+ favoriteDialog.addEventListener('close',()=>{if(favoriteDialog.open)return;setDeckExpanded(false);cancelHover();if(previewRow||previewSession)stopPreview();syncFavoriteToggle();favoriteToggle.focus({preventScroll:true});});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&favoriteDialog.open&&!event.defaultPrevented){event.preventDefault();closeFavorites();}});
  document.addEventListener('pointerdown',event=>{for(const row of favoriteRows)if(!row.control.contains(event.target))delete row.control.dataset.open;});
  onActive('volumechange',updateFavoriteVolume);
  favoriteWide.addEventListener('change',syncFavoriteLayout);
  function syncFavoritePointer(){
-  el('favorite-hint').textContent=favoritePointer.matches?'Hover a song to preview.':'Hover previews require a mouse. Tap a title to open YouTube.';
+  refreshDeckHint();
   if(!favoritePointer.matches){cancelHover();if(previewRow||previewSession)stopPreview();}
  }
  favoritePointer.addEventListener('change',syncFavoritePointer);
