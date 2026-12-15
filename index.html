@@ -207,8 +207,8 @@ html.entry-pending #screen-edge-glow{visibility:hidden}
 .favorite-subtitle{color:#d6cfea;font-size:11px;line-height:1.5;margin:10px 0 13px}
 .favorite-list{display:grid;gap:17px;padding-bottom:7px}
 .favorite-list .bgm-player{width:100%;margin:0}
-.favorite-list .bgm-note{overflow:hidden;position:relative}
-.favorite-list .bgm-note img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bgm-note{overflow:hidden;position:relative}
+.bgm-note img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .favorite-list .bgm-player.is-previewing{border-color:#c6a2ff}
 .favorite-list .bgm-player:last-child .bgm-volume-panel{top:auto;bottom:100%;padding-bottom:3px}
 .favorite-status{margin:10px 0 0;color:#d6cfea;font-size:11px;line-height:1.4}
@@ -652,6 +652,16 @@ paint();
  const seek=el('bgm-seek'), current=el('bgm-current'), duration=el('bgm-duration'), message=el('bgm-message');
  el('bgm-title').textContent=BGM.title;el('bgm-title').href=BGM.youtube;
  el('bgm-artist').textContent=BGM.artist;
+ function setSongArt(card,youtube){
+  const art=card.querySelector('.bgm-note');
+  if(!art)return;
+  art.querySelectorAll('img').forEach(img=>img.remove());
+  let id;try{id=new URL(youtube).searchParams.get('v');}catch{return;}
+  if(!/^[-\w]{11}$/.test(id||''))return;
+  const image=document.createElement('img');image.alt='';image.loading='lazy';image.referrerPolicy='no-referrer';
+  image.onerror=()=>image.remove();image.src='https://i.ytimg.com/vi/'+id+'/mqdefault.jpg';art.append(image);
+ }
+ setSongArt(play.closest('.bgm-player'),BGM.youtube);
  // Audio preferences belong to this browser, not the visitor database.
  const audioPrefsKey='maydayez.audioPreferences.v1';
  function loadAudioPreferences(){
@@ -1103,9 +1113,7 @@ paint();
   for(const key of ['--tilt-x','--tilt-y','--light-x','--light-y'])node.style.removeProperty(key);
   const title=get('bgm-title');title.textContent=song.title;title.href=link.href;
   get('bgm-artist').textContent=song.artist;
-  const art=node.querySelector('.bgm-note');
-  const image=document.createElement('img');image.alt='';image.loading='lazy';image.referrerPolicy='no-referrer';
-  image.src='https://i.ytimg.com/vi/'+link.searchParams.get('v')+'/mqdefault.jpg';image.onerror=()=>image.remove();art.append(image);
+  setSongArt(node,link.href);
   const row={song,node,url,available:false,duration:NaN,position:0,button:get('bgm-play'),mute:get('bgm-mute'),volume:get('bgm-volume'),volumeValue:get('bgm-volume-value'),control:get('bgm-volume-control'),seek:get('bgm-seek'),current:get('bgm-current'),total:get('bgm-duration'),message:get('bgm-message')};
   row.button.disabled=true;row.button.dataset.playing='false';row.message.textContent='';
   delete row.control.dataset.open;
