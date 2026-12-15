@@ -368,7 +368,25 @@ paint();
  const seek=el('bgm-seek'), current=el('bgm-current'), duration=el('bgm-duration'), message=el('bgm-message');
  el('bgm-title').textContent=BGM.title;el('bgm-title').href=BGM.youtube;
  el('bgm-artist').textContent=BGM.artist;
- audio.volume=BGM.volume;
+ // Audio preferences belong to this browser, not the visitor database.
+ const audioPrefsKey='maydayez.audioPreferences.v1';
+ function loadAudioPreferences(){
+  const defaults={volume:BGM.volume,muted:false};
+  try{
+   const saved=JSON.parse(localStorage.getItem(audioPrefsKey));
+   if(!saved||typeof saved!=='object')return defaults;
+   return {
+    volume:typeof saved.volume==='number'&&Number.isFinite(saved.volume)&&saved.volume>=0&&saved.volume<=1?saved.volume:defaults.volume,
+    muted:typeof saved.muted==='boolean'?saved.muted:defaults.muted
+   };
+  }catch{return defaults;}
+ }
+ function saveAudioPreferences(){
+  try{localStorage.setItem(audioPrefsKey,JSON.stringify({volume:audio.volume,muted:audio.muted}));}catch{/* Storage may be disabled. */}
+ }
+ const audioPrefs=loadAudioPreferences();
+ audio.volume=audioPrefs.volume;
+ audio.muted=audioPrefs.muted;
  let initialPosition=true, wantsPlay=false, playRequest=0;
  const format=t=>{const n=Math.floor(Math.max(0,Number.isFinite(t)?t:0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
  const validDuration=()=>Number.isFinite(audio.duration)&&audio.duration>0;
@@ -405,8 +423,8 @@ paint();
   if(wantsPlay||!audio.paused){++playRequest;wantsPlay=false;audio.pause();message.textContent='';sync();}
   else startPlayback();
  });
- mute.addEventListener('click',()=>{audio.muted=!audio.muted;sync();});
- volume.addEventListener('input',()=>{audio.volume=Number(volume.value)/100;if(audio.volume>0&&audio.muted)audio.muted=false;sync();});
+ mute.addEventListener('click',()=>{audio.muted=!audio.muted;saveAudioPreferences();sync();});
+ volume.addEventListener('input',()=>{audio.volume=Number(volume.value)/100;if(audio.volume>0&&audio.muted)audio.muted=false;saveAudioPreferences();sync();});
  // Every new page load requires one explicit gesture. Start audio within that gesture.
  el('bgm-enter').addEventListener('click',()=>{
   if(!root.classList.contains('entry-pending')||root.classList.contains('entry-exiting'))return;
