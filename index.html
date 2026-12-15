@@ -189,30 +189,45 @@ html:not(.entry-pending) main.is-idle{opacity:.08;pointer-events:none}
 html.entry-pending #screen-edge-glow{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#screen-edge-glow{display:none;transition:none}}
 
-/* Favorite songs are a browsing collection, never the background playlist. */
-.favorite-open{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:11px auto 0;padding:6px 12px;background:#19143290;border:1px solid #ffffff40;border-radius:10px;color:#fff8ec;font:600 12px/1.4 Segoe UI,Tahoma,sans-serif;cursor:pointer}
+/* Favorite songs: a left-hand collection on wide screens, a compact modal on small screens. */
+.favorite-open{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:11px auto 0;padding:7px 13px;background:#19143290;border:1px solid #ffffff40;border-radius:10px;color:#fff8ec;font:600 12px/1.4 Segoe UI,Tahoma,sans-serif;cursor:pointer}
 .favorite-open:hover{background:#35254e;border-color:#e7d5ff}
 .favorite-open svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
-#favorite-dialog{width:min(470px,calc(100vw - 28px));max-height:min(85vh,620px);max-height:min(85svh,620px);padding:20px;background:#191432f2;color:#fff8ec;border:1px solid #c6a2ff80;border-radius:20px;box-shadow:0 18px 70px #100d25b0;overflow:auto}
+#favorite-dialog{position:fixed;inset:0;margin:auto;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 32px);max-height:calc(100svh - 32px);padding:18px;background:#191432f2;color:#fff8ec;border:1px solid #c6a2ff66;border-radius:18px;box-shadow:0 6px #100d25,0 18px 50px #100d2570;overflow:auto;text-align:left}
 #favorite-dialog::backdrop{background:#100d2599;backdrop-filter:blur(5px)}
 #favorite-dialog[open]{animation:fav-enter .22s ease-out}
 @keyframes fav-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .favorite-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.favorite-header h2{margin:0;font-size:20px}
-.favorite-close{border:1px solid #ffffff45;border-radius:9px;background:#ffffff10;color:inherit;width:34px;height:34px;font-size:23px;line-height:1;cursor:pointer}
-.favorite-subtitle{color:#d6cfea;font-size:12px;line-height:1.5;margin:7px 0 15px}
-.favorite-list{display:grid;gap:9px}
-.favorite-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid #ffffff24;border-radius:12px;padding:10px;background:#ffffff08}
+.favorite-heading{display:flex;align-items:center;gap:10px;min-width:0}
+.favorite-heading-icon{width:34px;height:34px;flex:none;display:grid;place-items:center;background:#c6a2ff20;border:1px solid #c6a2ff40;border-radius:10px;color:#e7d5ff}
+.favorite-heading-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.favorite-header h2{margin:0;font-size:18px;line-height:1.3;letter-spacing:-.3px}
+.favorite-count{display:block;margin-top:2px;font-size:10px;color:#c8bbdf;letter-spacing:1px;text-transform:uppercase}
+.favorite-close{display:grid;place-items:center;padding:0;flex:none;border:1px solid #ffffff45;border-radius:9px;background:#ffffff10;color:inherit;width:32px;height:32px;font-size:21px;line-height:1;cursor:pointer}
+.favorite-subtitle{color:#d6cfea;font-size:11px;line-height:1.5;margin:12px 0 15px;padding-bottom:11px;border-bottom:1px solid #ffffff18}
+.favorite-list{display:grid;gap:8px}
+.favorite-row{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) 32px;gap:10px;align-items:center;border:1px solid #ffffff22;border-radius:12px;padding:9px;background:#ffffff08;min-height:68px;transition:background .18s,border-color .18s}
 .favorite-row:hover,.favorite-row.is-previewing{background:#c6a2ff19;border-color:#c6a2ff80}
 .favorite-art{width:48px;height:48px;display:grid;place-items:center;border-radius:8px;background:#35254e;color:#c6a2ff;overflow:hidden;position:relative}
 .favorite-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.favorite-info{min-width:0}
 .favorite-name{display:block;padding:0;margin:0;border:0;background:none;box-shadow:none;border-radius:0;font-size:14px;font-weight:650;line-height:1.45;overflow-wrap:anywhere;text-align:left}
 .favorite-name:hover,.favorite-name:active{transform:none;text-decoration:underline}
 .favorite-artist,.favorite-availability{font-size:11px;color:#d6cfea;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
-.favorite-preview{background:#c6a2ff;color:#191432;border:0;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-size:13px;cursor:pointer}
+.favorite-availability[hidden]{display:none!important}
+.favorite-availability{color:#e1b9cb;font-size:10px}
+.favorite-preview{padding:0;background:#c6a2ff;color:#191432;border:0;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-size:12px;cursor:pointer}
 .favorite-preview:disabled{opacity:.35;cursor:default}
-.favorite-status{min-height:16px;margin:12px 0 0;color:#d6cfea;font-size:11px}
-@media(prefers-reduced-motion:reduce){#favorite-dialog[open]{animation:none}}
+.favorite-status{margin:10px 0 0;color:#d6cfea;font-size:11px;line-height:1.4}
+.favorite-status:empty{margin:0;min-height:0}
+@media(min-width:1120px){
+ .favorite-open{display:none}
+ #favorite-dialog[open]:not(:modal){inset:auto;top:50%;left:calc((100vw - 408px)/4);translate:-50% -50%;margin:0;width:min(340px,calc((100vw - 408px)/2 - 48px));max-height:calc(100svh - 48px);padding:16px;background:#191432dc;backdrop-filter:blur(10px);transition:opacity .75s ease}
+ #favorite-dialog[open]:not(:modal) .favorite-close{display:none}
+ html:has(main.is-idle) #favorite-dialog[open]:not(:modal){opacity:.08;pointer-events:none}
+}
+@media(max-width:370px){.favorite-row{grid-template-columns:42px minmax(0,1fr) 30px;gap:8px;padding:8px}.favorite-art{width:42px;height:42px}.favorite-preview{width:30px;height:30px}}
+@media(prefers-reduced-motion:reduce){#favorite-dialog[open]{animation:none;transition:none!important}.favorite-row{transition:none}}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div id="audio-glow" aria-hidden="true"></div>
@@ -273,8 +288,8 @@ html.entry-pending #screen-edge-glow{visibility:hidden}
 </main>
 
 <dialog id="favorite-dialog" aria-labelledby="favorite-title" lang="en">
- <div class="favorite-header"><h2 id="favorite-title">Favorite Songs</h2><button class="favorite-close" id="favorite-close" type="button" aria-label="Close">×</button></div>
- <p class="favorite-subtitle">A little collection of songs I love. Hover or press play to preview a hook.</p>
+ <div class="favorite-header"><div class="favorite-heading"><span class="favorite-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3h3m12 1a3 3 0 1 1-3-3h3M9 9l12-2"/></svg></span><div><h2 id="favorite-title">Favorite Songs</h2><span id="favorite-count" class="favorite-count">My collection</span></div></div><button class="favorite-close" id="favorite-close" type="button" aria-label="Close">×</button></div>
+ <p class="favorite-subtitle">A little collection of songs I love.<br>Hover or press play to preview.</p>
  <div class="favorite-list" id="favorite-list"></div>
  <p class="favorite-status" id="favorite-status" role="status"></p>
 </dialog>
@@ -962,12 +977,14 @@ paint();
  onActive('pause',()=>{if(!audio.paused)return;if(!audio.ended&&!crossfade?.started){wantsPlay=false;stopOverlapTimer();sync();}else if(!wantsPlay)stopOverlapTimer();});
  onActive('error',()=>{++playRequest;wantsPlay=false;stopOverlapTimer();message.textContent='BGM unavailable — missing or unsupported audio';sync();});
  play.addEventListener('click',()=>{
+  if(previewSession){stopPreview(false);previewSession=false;resumeBGM=false;void startPlayback();return;}
   if(wantsPlay)pausePlayback();else startPlayback();
  });
  const volumeControl=el('bgm-volume-control');
  const touchVolume=matchMedia('(hover: none), (pointer: coarse)');
  mute.addEventListener('click',()=>{
   audio.muted=!audio.muted;for(const deck of decks)if(deck!==audio)deck.muted=audio.muted;
+  if(previewRow)preview.muted=audio.muted;
   if(touchVolume.matches)volumeControl.dataset.open='true';
   saveAudioPreferences();sync();
  });
@@ -983,7 +1000,7 @@ paint();
    if(volumeControl.contains(document.activeElement))document.activeElement.blur();
   }
  });
- volume.addEventListener('input',()=>{audio.volume=Number(volume.value)/100;if(audio.volume>0&&audio.muted)audio.muted=false;for(const deck of decks)if(deck!==audio){deck.volume=audio.volume;deck.muted=audio.muted;}saveAudioPreferences();sync();});
+ volume.addEventListener('input',()=>{audio.volume=Number(volume.value)/100;if(audio.volume>0&&audio.muted)audio.muted=false;for(const deck of decks)if(deck!==audio){deck.volume=audio.volume;deck.muted=audio.muted;}if(previewRow){preview.volume=audio.volume;preview.muted=audio.muted;}saveAudioPreferences();sync();});
  // Every new page load requires one explicit gesture. Start audio within that gesture.
  el('bgm-enter').addEventListener('click',()=>{
   if(!root.classList.contains('entry-pending')||root.classList.contains('entry-exiting'))return;
@@ -1060,7 +1077,7 @@ paint();
   const art=document.createElement('div');art.className='favorite-art';art.textContent='♫';art.setAttribute('aria-hidden','true');
   const image=document.createElement('img');image.alt='';image.loading='lazy';image.referrerPolicy='no-referrer';
   image.src='https://i.ytimg.com/vi/'+link.searchParams.get('v')+'/mqdefault.jpg';image.onerror=()=>image.remove();art.append(image);
-  const info=document.createElement('div');
+  const info=document.createElement('div');info.className='favorite-info';
   const title=document.createElement('a');title.className='favorite-name';title.textContent=song.title;title.href=link.href;title.target='_blank';title.rel='noopener noreferrer';
   const artist=document.createElement('div');artist.className='favorite-artist';artist.textContent=song.artist;
   const availability=document.createElement('div');availability.className='favorite-availability';availability.textContent='Checking preview…';
@@ -1080,7 +1097,7 @@ paint();
  async function checkFavoriteFile(row){
   try{const response=await fetch(row.url,{method:'HEAD',cache:'no-store'});row.available=response.ok&&!/text\/html/i.test(response.headers.get('content-type')||'');}
   catch{row.available=false;}
-  row.button.disabled=!row.available;row.availability.textContent=row.available?'Hook preview':'Preview not uploaded yet';
+  row.button.disabled=!row.available;row.availability.hidden=row.available;row.availability.textContent=row.available?'':'Preview unavailable';
  }
  async function loadFavorites(){
   if(favoritesLoading)return;
@@ -1090,17 +1107,30 @@ paint();
     favoriteStatus.textContent='Loading favorite songs…';
     const response=await fetch('./music/favorites.json',{cache:'no-store'});if(!response.ok)throw Error('Unavailable');
     const list=await response.json();if(!Array.isArray(list))throw Error('Invalid favorites');
-    favoriteList.replaceChildren();favoriteRows=[];for(const song of list)makeFavorite(song);favoritesLoaded=true;
+    favoriteList.replaceChildren();favoriteRows=[];for(const song of list)makeFavorite(song);favoritesLoaded=true;el('favorite-count').textContent=String(favoriteRows.length).padStart(2,'0')+(favoriteRows.length===1?' song':' songs');
    }
    await Promise.all(favoriteRows.map(checkFavoriteFile));
    if(favoriteDialog.open&&!previewRow)favoriteStatus.textContent=favoriteRows.length?'':'No songs yet.';
   }catch{if(favoriteDialog.open)favoriteStatus.textContent='Favorite songs unavailable. Please try again.';}
   finally{favoritesLoading=false;}
  }
- el('favorite-open').addEventListener('click',()=>{favoriteDialog.showModal();void loadFavorites();});
- el('favorite-close').addEventListener('click',()=>favoriteDialog.close());
- favoriteDialog.addEventListener('click',event=>{if(event.target===favoriteDialog){const r=favoriteDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)favoriteDialog.close();}});
- favoriteDialog.addEventListener('close',()=>{stopPreview();el('favorite-open').focus({preventScroll:true});});
+ const favoriteWide=matchMedia('(min-width: 1120px)');
+ function syncFavoriteLayout(){
+  if(root.classList.contains('entry-pending'))return;
+  if(favoriteWide.matches){
+   if(favoriteDialog.matches(':modal'))favoriteDialog.close();
+   if(!favoriteDialog.open){favoriteDialog.setAttribute('open','');void loadFavorites();}
+  }else if(favoriteDialog.open&&!favoriteDialog.matches(':modal')){
+   favoriteDialog.removeAttribute('open');stopPreview();
+  }
+ }
+ el('favorite-open').addEventListener('click',()=>{if(!favoriteDialog.open){favoriteDialog.showModal();void loadFavorites();}});
+ el('favorite-close').addEventListener('click',()=>{if(favoriteDialog.matches(':modal'))favoriteDialog.close();});
+ favoriteDialog.addEventListener('click',event=>{if(favoriteDialog.matches(':modal')&&event.target===favoriteDialog){const r=favoriteDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)favoriteDialog.close();}});
+ favoriteDialog.addEventListener('close',()=>{if(favoriteDialog.open)return;stopPreview();if(!favoriteWide.matches)el('favorite-open').focus({preventScroll:true});});
+ favoriteWide.addEventListener('change',syncFavoriteLayout);
+ new MutationObserver(syncFavoriteLayout).observe(root,{attributes:true,attributeFilter:['class']});
+ syncFavoriteLayout();
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&(previewRow||previewSession))stopPreview();});
  window.addEventListener('pagehide',()=>{if(previewRow||previewSession)stopPreview(false);});
 
@@ -1304,7 +1334,7 @@ paint();
  const idleDelay=30000;
  let timer=0,lastActivity=performance.now();
  function clearIdleTimer(){if(timer)clearTimeout(timer);timer=0;}
- function eligible(){return !document.hidden&&!root.classList.contains('entry-pending')&&!document.getElementById('favorite-dialog')?.open;}
+ function eligible(){return !document.hidden&&!root.classList.contains('entry-pending')&&!document.getElementById('favorite-dialog')?.matches(':modal');}
  function checkIdle(){
   timer=0;
   if(!eligible())return;
@@ -1312,7 +1342,7 @@ paint();
   if(remaining>0){timer=setTimeout(checkIdle,remaining);return;}
   const active=document.activeElement;
   // Never hide a control while a keyboard user is focused on it.
-  if(active&&active!==profile&&profile.contains(active)&&active.matches(':focus-visible')){
+  if((active&&active!==profile&&(profile.contains(active)||document.getElementById('favorite-dialog')?.contains(active))&&active.matches(':focus-visible'))||document.querySelector('#favorite-dialog[open]:hover')){
    lastActivity=performance.now();timer=setTimeout(checkIdle,idleDelay);return;
   }
   profile.classList.add('is-idle');
