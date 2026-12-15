@@ -122,8 +122,27 @@ html.entry-pending.entry-exiting #scene{animation:entry-scene-sharp .8s ease-out
 /* Anonymous unique browser counter */
 .visitor-counter{display:flex;align-items:center;justify-content:center;gap:7px;margin:18px auto 0;color:#fff8ec;font-size:12px;font-weight:600;text-shadow:0 1px 4px #100d25;font-variant-numeric:tabular-nums}
 .visitor-counter svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* Experimental visual enhancements: no network requests or added dependencies. */
+#ambient{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;image-rendering:pixelated}
+html.entry-pending #ambient{filter:blur(12px)}
+html.entry-pending.entry-exiting #ambient{animation:entry-scene-sharp .8s ease-out both}
+.bgm-note{position:relative}
+.bgm-note canvas{position:absolute;inset:0;margin:auto;width:76%;height:64%;image-rendering:pixelated}
+.bgm-note canvas[hidden]{display:none}
+.bgm-note[data-visualizing=true] svg{visibility:hidden}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .bgm-player:hover,.countdown:hover,nav a:hover{
+  transform:perspective(850px) translateY(-6px) rotateX(var(--tilt-x,3deg)) rotateY(var(--tilt-y,0deg)) scale(1.025);
+  background-image:radial-gradient(ellipse at var(--light-x,50%) var(--light-y,20%),#e7d5ff29,transparent 68%);
+ }
+ .bgm-player:focus-within{z-index:3}
+ .countdown:active,nav a:active,.bgm-player:active:not(:has(button:active,input:active,a:active)){transform:perspective(850px) translateY(2px) scale(.99)}
+}
+@media(prefers-reduced-motion:reduce){#ambient{display:none}html.entry-pending.entry-exiting #ambient{animation:none}}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
+<canvas id="ambient" aria-hidden="true"></canvas>
 
 
 <main inert tabindex="-1">
@@ -139,7 +158,7 @@ html.entry-pending.entry-exiting #scene{animation:entry-scene-sharp .8s ease-out
 </button>
 <section class="bgm-player" lang="en" aria-label="Background music player">
  <div class="bgm-top">
-  <span class="bgm-note" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3h3m12 1a3 3 0 1 1-3-3h3M9 9l12-2"/></svg></span>
+  <span class="bgm-note" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3h3m12 1a3 3 0 1 1-3-3h3M9 9l12-2"/></svg><canvas id="bgm-visualizer" width="30" height="24" hidden></canvas></span>
   <div class="bgm-info"><a class="bgm-title" id="bgm-title" href="https://www.youtube.com/watch?v=ANtnNFFmOII" target="_blank" rel="noopener noreferrer" title="Open on YouTube" lang="th">ก่อนบอกไป</a><div class="bgm-subtitle" id="bgm-artist">Cigarettes Summer George</div></div>
   <div class="bgm-buttons">
    <button class="bgm-button bgm-play" id="bgm-play" type="button" data-playing="false" aria-label="Play" title="Play"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 12 7-12 7z" fill="currentColor" stroke="none"/></svg><svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14" stroke-width="3"/></svg></button>
@@ -404,6 +423,63 @@ paint();
  const audioPrefs=loadAudioPreferences();
  audio.volume=audioPrefs.volume;
  audio.muted=audioPrefs.muted;
+
+ // Analyse the actual audio, retaining the ordinary media element as a fallback.
+ const visualizer=el('bgm-visualizer'), note=visualizer.parentElement;
+ const vc=visualizer.getContext('2d');
+ const visualMotion=matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
+ let audioContext=null, analyser=null, spectrum=null, visualFrame=0, visualLast=0, visualStarting=false;
+ function stopVisualizer(){
+  if(visualFrame)cancelAnimationFrame(visualFrame);
+  visualFrame=0;visualizer.hidden=true;delete note.dataset.visualizing;
+ }
+ function drawVisualizer(t){
+  visualFrame=0;
+  if(!analyser||!visualMotion.matches||document.hidden||audio.paused||audio.ended||audio.error||audio.muted||audio.volume===0||audioContext.state!=='running'){stopVisualizer();return;}
+  if(t-visualLast>=40){
+   visualLast=t;analyser.getByteFrequencyData(spectrum);
+   vc.clearRect(0,0,30,24);
+   const bands=[1,3,6,12,24,48,96];
+   for(let i=0;i<6;i++){
+    let sum=0;for(let j=bands[i];j<bands[i+1];j++)sum+=spectrum[j];
+    const h=Math.max(2,Math.round(sum/(bands[i+1]-bands[i])/255*22));
+    vc.fillStyle=i%2?'#e7d5ff':'#c6a2ff';vc.fillRect(1+i*5,24-h,3,h);
+   }
+  }
+  visualFrame=requestAnimationFrame(drawVisualizer);
+ }
+ function refreshVisualizer(){
+  if(!vc||!analyser||!visualMotion.matches||document.hidden||audio.paused||audio.ended||audio.error||audio.muted||audio.volume===0||audioContext.state!=='running'){stopVisualizer();return;}
+  visualizer.hidden=false;note.dataset.visualizing='true';
+  if(!visualFrame)visualFrame=requestAnimationFrame(drawVisualizer);
+ }
+ async function prepareVisualizer(){
+  if(!visualMotion.matches||!vc||visualStarting)return;
+  const Context=window.AudioContext||window.webkitAudioContext;
+  if(!Context)return;
+  visualStarting=true;
+  try{
+   if(!audioContext)audioContext=new Context();
+   if(audioContext.state!=='running')await audioContext.resume();
+   if(audioContext.state!=='running')return;
+   if(!analyser){
+    const meter=audioContext.createAnalyser();
+    meter.fftSize=512;meter.smoothingTimeConstant=.82;
+    const data=new Uint8Array(meter.frequencyBinCount);
+    // Only route media after the audio context is ready. Output is connected directly.
+    const source=audioContext.createMediaElementSource(audio);
+    source.connect(audioContext.destination);
+    source.connect(meter);
+    analyser=meter;spectrum=data;
+    audioContext.addEventListener('statechange',refreshVisualizer);
+   }
+   refreshVisualizer();
+  }catch{/* Unsupported audio analysis must not prevent the normal playback path. */}
+  finally{visualStarting=false;}
+ }
+ for(const event of ['playing','pause','ended','error','volumechange'])audio.addEventListener(event,refreshVisualizer);
+ document.addEventListener('visibilitychange',refreshVisualizer);
+ visualMotion.addEventListener('change',refreshVisualizer);
  let initialPosition=true, wantsPlay=false, playRequest=0;
  const format=t=>{const n=Math.floor(Math.max(0,Number.isFinite(t)?t:0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
  const validDuration=()=>Number.isFinite(audio.duration)&&audio.duration>0;
@@ -428,7 +504,7 @@ paint();
   const request=++playRequest;wantsPlay=true;message.textContent='';
   if(audio.error)audio.load();
   initializePosition();
-  try{await audio.play();if(request===playRequest&&wantsPlay){message.textContent='';closeEntry();}}
+  try{const playback=audio.play();void prepareVisualizer();await playback;if(request===playRequest&&wantsPlay){message.textContent='';closeEntry();}}
   catch(error){if(request===playRequest&&wantsPlay){wantsPlay=false;message.textContent=error.name==='NotAllowedError'?'Press Play to start music':'BGM unavailable';}}
   sync();
  }
@@ -519,6 +595,105 @@ paint();
   }catch{node.textContent='— Unique Visitors';}
  }
  update();
+})();
+</script>
+
+<script>
+(()=>{
+ const motion=matchMedia('(prefers-reduced-motion: no-preference)');
+ const mouse=matchMedia('(hover: hover) and (pointer: fine)');
+ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ for(const card of document.querySelectorAll('.bgm-player,.countdown,nav a')){
+  let frame=0,x=0,y=0;
+  function reset(){
+   if(frame)cancelAnimationFrame(frame);frame=0;
+   for(const key of ['--tilt-x','--tilt-y','--light-x','--light-y'])card.style.removeProperty(key);
+  }
+  card.addEventListener('pointermove',e=>{
+   if(!motion.matches||!mouse.matches||e.pointerType!=='mouse'||e.target.closest('.bgm-volume-control, input, .bgm-button')){reset();return;}
+   x=e.clientX;y=e.clientY;
+   if(!frame)frame=requestAnimationFrame(()=>{
+    frame=0;
+    const r=card.getBoundingClientRect();
+    const u=clamp((x-r.left)/r.width,0,1),v=clamp((y-r.top)/r.height,0,1);
+    card.style.setProperty('--tilt-x',((.5-v)*12).toFixed(2)+'deg');
+    card.style.setProperty('--tilt-y',((u-.5)*12).toFixed(2)+'deg');
+    card.style.setProperty('--light-x',(u*100).toFixed(1)+'%');
+    card.style.setProperty('--light-y',(v*100).toFixed(1)+'%');
+   });
+  });
+  for(const ev of ['pointerleave','pointercancel'])card.addEventListener(ev,reset);
+  motion.addEventListener('change',reset);mouse.addEventListener('change',reset);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
+ }
+ // Low-resolution ambient overlay; the existing landscape stays untouched.
+ const layer=document.getElementById('ambient'),base=document.getElementById('scene');
+ const ctx=layer.getContext('2d');
+ if(!ctx)return;
+ const root=document.documentElement;
+ let frame=0,last=0,mode='',items=[],elapsed=0;
+ const random=(a,b)=>a+Math.random()*(b-a);
+ function period(){const h=new Date().getHours();return h>=5&&h<9?'morning':h>=9&&h<15?'day':h>=15&&h<19?'evening':'night';}
+ function seed(w,h){
+  const compact=!mouse.matches;
+  const count=mode==='morning'?3:mode==='day'?5:mode==='evening'?12:18;
+  items=Array.from({length:compact?Math.ceil(count/2):count},()=>({
+   x:random(0,w),y:random(h*.08,h*(mode==='night'?.89:.54)),speed:random(.7,1.3),phase:random(0,Math.PI*2)
+  }));
+ }
+ function pixel(color,x,y,w=1,h=1){ctx.fillStyle=color;ctx.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h));}
+ function draw(t){
+  frame=0;
+  if(!motion.matches||document.hidden||root.classList.contains('entry-pending')){ctx.clearRect(0,0,layer.width,layer.height);last=0;return;}
+  frame=requestAnimationFrame(draw);
+  const interval=mouse.matches?40:80;
+  if(last&&t-last<interval)return;
+  const dt=last?Math.min((t-last)/1000,.15):0;last=t;elapsed+=dt;
+  const w=base.width,h=base.height,p=period();
+  if(w!==layer.width||h!==layer.height||p!==mode){layer.width=w;layer.height=h;mode=p;seed(w,h);elapsed=0;}
+  ctx.clearRect(0,0,w,h);
+  for(const o of items){
+   const phase=elapsed*o.speed+o.phase;
+   if(mode==='morning'){
+    o.x+=dt*8*o.speed;if(o.x>w+20)o.x=-20;
+    const y=o.y+Math.sin(phase)*2,wing=Math.sin(phase*7)>0?-1:1;
+    for(let i=0;i<3;i++){
+     const x=o.x-i*8, yy=y+i*3;
+     pixel('#3c285699',x,yy,3);pixel('#3c285699',x-1,yy+wing);pixel('#3c285699',x+3,yy+wing);
+    }
+   }else if(mode==='day'){
+    o.x+=dt*2.2*o.speed;if(o.x>w+35)o.x=-35;
+    const a=12+Math.floor(o.speed*10);
+    pixel('#fff6e52c',o.x,o.y,a,2);pixel('#fff6e520',o.x+4,o.y-2,a*.65,2);
+   }else if(mode==='evening'){
+    o.x+=dt*(3+Math.sin(phase)*2);o.y+=dt*3*o.speed;
+    if(o.x>w+4||o.y>h*.95){o.x=random(-15,w*.8);o.y=-4;}
+    const x=o.x+Math.sin(phase*2)*2;
+    pixel('#ffbd788c',x,o.y,2);pixel('#db805a99',x+1,o.y+1,2);
+   }else{
+    const x=o.x+Math.sin(phase)*5,y=o.y+Math.cos(phase*.7)*3;
+    const alpha=.23+.45*(Math.sin(phase*2)+1)/2;
+    if(o.y>h*.52){pixel('rgba(255,228,148,'+alpha+')',x,y);pixel('rgba(255,228,148,'+(alpha*.16)+')',x-1,y-1,3,3);}
+    else pixel('rgba(255,245,223,'+(alpha*.62)+')',x,y);
+   }
+  }
+  if(mode==='night'){
+   const progress=elapsed%19;
+   if(progress<1.5){
+    const x=w*(.74-progress*.21),y=h*(.06+progress*.13);
+    for(let j=0;j<9;j++)pixel('rgba(255,244,213,'+((1-j/10)*.8)+')',x+j,y-j*.5);
+   }
+  }
+ }
+ function restart(){
+  if(frame)cancelAnimationFrame(frame);frame=0;last=0;
+  ctx.clearRect(0,0,layer.width,layer.height);
+  if(motion.matches&&!document.hidden&&!root.classList.contains('entry-pending'))frame=requestAnimationFrame(draw);
+ }
+ new MutationObserver(restart).observe(root,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',restart);
+ motion.addEventListener('change',restart);mouse.addEventListener('change',restart);
+ restart();
 })();
 </script>
 </html>
