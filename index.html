@@ -119,7 +119,7 @@ html.entry-pending.entry-exiting main{visibility:visible;opacity:1;transform:tra
   </div>
  </div>
  <div class="bgm-timeline"><span id="bgm-current">0:00</span><input id="bgm-seek" class="bgm-seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Music position" disabled><span id="bgm-duration">--:--</span></div>
- <div class="bgm-volume-row"><label for="bgm-volume">Volume</label><input id="bgm-volume" class="bgm-seek" type="range" min="0" max="100" step="1" value="10" aria-label="Volume"><output id="bgm-volume-value" for="bgm-volume">10%</output></div>
+ <div class="bgm-volume-row"><label for="bgm-volume">Volume</label><input id="bgm-volume" class="bgm-seek" type="range" min="0" max="100" step="1" value="5" aria-label="Volume"><output id="bgm-volume-value" for="bgm-volume">5%</output></div>
  <p class="bgm-message" id="bgm-message" role="status"></p>
  <audio id="bgm-audio" preload="auto" loop></audio>
 </section>
@@ -323,7 +323,7 @@ paint();
   youtube:'https://www.youtube.com/watch?v=zrBPHUKcKow',
   url:'./bgm.mp3', // Place an authorized audio file beside index.html, or use a direct HTTPS audio URL.
   hookStart:60, // Temporary: set to the actual chorus position in seconds.
-  volume:0.10
+  volume:0.05
  };
  const el=id=>document.getElementById(id);
  const audio=el('bgm-audio'), play=el('bgm-play'), mute=el('bgm-mute');
