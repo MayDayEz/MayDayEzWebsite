@@ -1210,7 +1210,7 @@ paint();
  let leaving=false;
  document.addEventListener('click',event=>{
   if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-  const link=event.target.closest('nav a,#bgm-title');
+  const link=event.target.closest('nav a');
   if(!link||!/^https:\/\//.test(link.href))return;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){event.preventDefault();location.assign(link.href);return;}
   event.preventDefault();
