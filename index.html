@@ -9,7 +9,6 @@
 body{margin:0;min-height:100vh;min-height:100svh;background:linear-gradient(#121035,#71429d,#201938);color:#fff8ec;font-family:Segoe UI,Tahoma,sans-serif;display:grid;place-items:center;padding:32px 20px}
 #scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated}
 main{text-align:center;width:min(100%,408px);filter:drop-shadow(0 8px 22px #180d4544)}
-#gamepad{width:144px;height:120px;image-rendering:pixelated;vertical-align:bottom}
 h1{font:1000 clamp(44px,11.5vw,68px)/1.1 'Arial Black',Arial,sans-serif;letter-spacing:0;margin:5px 0 14px;text-shadow:0 5px #311a56,0 6px 16px #29184980}
 .secret{display:grid;place-items:center;width:100%;margin:16px auto;padding:0;border:0;background:transparent;color:inherit;cursor:pointer;text-shadow:0 1px 3px #100d25,0 1px 6px #100d25}
 .secret>span{grid-area:1/1}
@@ -19,9 +18,6 @@ h1{font:1000 clamp(44px,11.5vw,68px)/1.1 'Arial Black',Arial,sans-serif;letter-s
 .secret[aria-expanded=false] .quote,.secret[aria-expanded=true] .hint{visibility:hidden;opacity:0}
 @media(prefers-reduced-motion:no-preference){.secret>span{transition:opacity .2s}}
 nav{margin-top:28px}
-.song svg:first-child{background:#b51f40}
-.song b{display:block;font-size:17px;line-height:1.4}
-.song span{display:block;font-size:14px;color:#d6cfea;line-height:1.45}
 
 a{color:inherit;background:#191432f5;border:2px solid #ffffff50;box-shadow:0 5px #100d25;transition:transform .16s,border-color .16s;cursor:pointer}
 a{display:flex;align-items:center;text-align:left;padding:15px 20px;gap:17px;text-decoration:none;border-radius:18px;margin-top:17px}
@@ -37,34 +33,84 @@ a svg:last-child{margin-left:auto;color:#ded3ff}
 :focus-visible{outline:3px solid #ffe792;outline-offset:5px}
 a:active{transform:translateY(2px)}
 @media(max-width:380px){a{padding:12px;gap:12px}}
-@media(max-height:630px){#gamepad{width:96px;height:80px}nav{margin-top:18px}body{padding-bottom:32px}}
+@media(max-height:630px){nav{margin-top:18px}body{padding-bottom:32px}}
 @media(prefers-reduced-motion:reduce){a{transition:none}}
 
 /* 30-day countdown */
 .countdown{margin:18px auto 0;padding:14px 15px 12px;background:#191432cf;border:2px solid #ffffff50;border-radius:18px;box-shadow:0 5px #100d25}
 .countdown-title{margin:0 0 10px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#ded3ff}
-.countdown-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.countdown-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
 .countdown-unit{padding:8px 2px;background:#ffffff0b;border:1px solid #ffffff24;border-radius:9px}
 .countdown-value{display:block;font:700 clamp(20px,6vw,30px)/1.1 Consolas,'Courier New',monospace;font-variant-numeric:tabular-nums;color:#fff8ec}
 .countdown-label{display:block;margin-top:4px;color:#d6cfea;font-size:10px;letter-spacing:.6px;text-transform:uppercase}
 .countdown-track{height:4px;margin-top:12px;border-radius:4px;background:#ffffff20;overflow:hidden}
 .countdown-fill{height:100%;width:0;background:#c6a2ff;border-radius:4px}
 .countdown-elapsed{margin:8px 0 0;color:#d6cfea;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums}
+
+/* Live Discord profile */
+.profile-avatar{position:relative;width:112px;height:112px;display:grid;place-items:center;margin:0 auto 10px;border-radius:50%;background:#191432cf;border:3px solid #e7d5ff;box-shadow:0 5px #311a56,0 0 22px #d5adff55}
+.profile-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.profile-dot{position:absolute;bottom:1px;right:1px;width:23px;height:23px;border:4px solid #211638;border-radius:50%;background:#8790a0}
+.profile-dot[data-status=online]{background:#23a55a}.profile-dot[data-status=idle]{background:#f0b232}.profile-dot[data-status=dnd]{background:#f23f43}
+.profile-avatar [hidden]{display:none!important}
+.profile-status{display:flex;align-items:center;justify-content:center;gap:7px;margin:-4px 0 8px;color:#fff8ec;font-size:13px;font-weight:600;text-shadow:0 1px 4px #100d25,0 1px 6px #100d25}
+.profile-status::before{content:"";width:9px;height:9px;border-radius:50%;background:#8790a0;box-shadow:0 0 0 2px #21163866}
+.profile-status[data-status=online]::before{background:#23a55a}.profile-status[data-status=idle]::before{background:#f0b232}.profile-status[data-status=dnd]::before{background:#f23f43}
+@media(max-height:800px){body{padding-top:20px;padding-bottom:20px}.profile-avatar{width:84px;height:84px}.profile-avatar img{width:100%;height:100%}h1{font-size:clamp(40px,10vw,56px)}nav{margin-top:18px}}
+
+/* Background music player */
+.bgm-player{margin:17px auto 0;padding:13px 15px 12px;text-align:left;background:#191432cf;border:2px solid #ffffff50;border-radius:18px;box-shadow:0 5px #100d25}
+.bgm-top{display:flex;align-items:center;gap:10px}
+.bgm-note{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:10px;background:#ffffff15;color:#c6a2ff}
+.bgm-info{flex:1;min-width:0}.bgm-title{display:block;font-size:14px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;transition:none;text-decoration:none}.bgm-title:hover,.bgm-title:active{transform:none;text-decoration:underline}.bgm-subtitle{font-size:11px;color:#d6cfea;margin-top:3px}
+.bgm-buttons{display:flex;align-items:center;gap:5px;flex:none}
+.bgm-button{display:grid;place-items:center;width:34px;height:34px;padding:0;background:transparent;border:1px solid transparent;border-radius:9px;color:#fff8ec;cursor:pointer}
+.bgm-button:hover{background:#ffffff15;border-color:#ffffff50}.bgm-button:disabled{opacity:.45;cursor:default}
+.bgm-button svg,.bgm-note svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bgm-play{background:#c6a2ff;color:#191432;border-color:#c6a2ff;width:38px;height:38px;border-radius:50%}.bgm-play:hover{background:#e7d5ff;color:#191432}
+.bgm-play .pause-icon,.bgm-play[data-playing=true] .play-icon,.bgm-mute .muted-icon,.bgm-mute[aria-pressed=true] .volume-icon{display:none}
+.bgm-play[data-playing=true] .pause-icon,.bgm-mute[aria-pressed=true] .muted-icon{display:block}
+.bgm-timeline{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;margin-top:9px;font-size:11px;color:#d6cfea;font-variant-numeric:tabular-nums}
+.bgm-seek{appearance:none;-webkit-appearance:none;width:100%;height:22px;margin:0;background:transparent;cursor:pointer;--progress:0%}
+.bgm-seek::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(to right,#c6a2ff 0 var(--progress),#ffffff24 var(--progress) 100%)}
+.bgm-seek::-moz-range-track{height:5px;border-radius:5px;background:linear-gradient(to right,#c6a2ff 0 var(--progress),#ffffff24 var(--progress) 100%)}
+.bgm-seek::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff8ec;margin-top:-3.5px;border:none}
+.bgm-seek::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff8ec;border:none}
+.bgm-seek:disabled{cursor:default;opacity:.5}.bgm-message{margin:6px 0 0;font-size:11px;color:#d6cfea;line-height:1.4}.bgm-message:empty{display:none}
+@media(max-width:380px){.bgm-player{padding:12px}.bgm-top{gap:7px}.bgm-note{width:30px;height:30px}.bgm-buttons{gap:2px}}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
 
+
 <main>
-<canvas id="gamepad" width="24" height="20" aria-hidden="true"></canvas>
+<div class="profile-avatar">
+ <img id="discord-avatar" alt="Discord profile avatar" hidden referrerpolicy="no-referrer">
+ <span class="profile-dot" id="discord-dot" data-status="unknown" aria-hidden="true" hidden></span>
+</div>
 <h1>MayDayEz</h1>
+<div class="profile-status" id="discord-status" data-status="unknown" role="status" lang="en">Connecting…</div>
 <button class="secret" type="button" lang="en" aria-expanded="false" aria-controls="quote">
  <span class="hint"><span aria-hidden="true">✦ … ✦</span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Reveal quote</span></span>
  <span class="quote" id="quote"><span>Caught between wanting you to know</span> <span>and hoping you never find out.</span></span>
 </button>
+<section class="bgm-player" lang="en" aria-label="Background music player">
+ <div class="bgm-top">
+  <span class="bgm-note" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3h3m12 1a3 3 0 1 1-3-3h3M9 9l12-2"/></svg></span>
+  <div class="bgm-info"><a class="bgm-title" id="bgm-title" href="https://www.youtube.com/watch?v=zrBPHUKcKow" target="_blank" rel="noopener noreferrer" title="Open on YouTube" lang="th">จดหมายรัก (Sincerely Yours)</a><div class="bgm-subtitle" id="bgm-artist">Proo Thunwa</div></div>
+  <div class="bgm-buttons">
+   <button class="bgm-button bgm-play" id="bgm-play" type="button" data-playing="false" aria-label="Play" title="Play"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 12 7-12 7z" fill="currentColor" stroke="none"/></svg><svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14" stroke-width="3"/></svg></button>
+   <button class="bgm-button" id="bgm-stop" type="button" aria-label="Stop" title="Stop and reset"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor" stroke="none"/></svg></button>
+   <button class="bgm-button bgm-mute" id="bgm-mute" type="button" aria-pressed="false" aria-label="Mute" title="Mute"><svg class="volume-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm12 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><svg class="muted-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm13 0 5 6m0-6-5 6"/></svg></button>
+  </div>
+ </div>
+ <div class="bgm-timeline"><span id="bgm-current">0:00</span><input id="bgm-seek" class="bgm-seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Music position" disabled><span id="bgm-duration">--:--</span></div>
+ <p class="bgm-message" id="bgm-message" role="status"></p>
+ <audio id="bgm-audio" preload="metadata" loop></audio>
+</section>
 <section class="countdown" lang="en" aria-label="Time left to decide">
  <h2 class="countdown-title">Do It or Let It Go</h2>
  <div class="countdown-grid" role="timer" aria-live="off">
   <div class="countdown-unit"><span class="countdown-value" id="cd-days">--</span><span class="countdown-label">Days</span></div>
-  <div class="countdown-unit"><span class="countdown-value" id="cd-hours">--</span><span class="countdown-label">Hours</span></div>
  </div>
  <div class="countdown-track" aria-hidden="true"><div class="countdown-fill" id="cd-progress"></div></div>
  <p class="countdown-elapsed" id="cd-elapsed">-- / 30 days elapsed</p>
@@ -79,27 +125,19 @@ a:active{transform:translateY(2px)}
 <strong>Discord</strong>
 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></a>
 </nav>
-<a class="song" href="https://www.youtube.com/watch?v=zrBPHUKcKow" target="_blank" rel="noopener noreferrer" title="ฟังบน YouTube">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4Q12 3 20 4Q23 4 23 9V15Q23 20 20 20Q12 21 4 20Q1 20 1 15V9Q1 4 4 4Z" fill="white"/><path d="M10 8L16 12L10 16Z" fill="#b51f40"/></svg>
-<div><b>จดหมายรัก (Sincerely Yours)</b><span>Proo Thunwa</span></div>
-<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>
-</a>
 </main>
 <script>
 // Fixed start: 9 December 2026, midnight in Thailand (UTC+7).
 const countdownStart = Date.parse('2026-12-09T00:00:00+07:00');
 const countdownDuration = 30 * 24 * 60 * 60 * 1000;
 const countdownEnd = countdownStart + countdownDuration;
-function countdownParts(now){
+function countdownDays(now){
  const remaining = Math.min(countdownDuration,Math.max(0,countdownEnd-now));
- const hours = Math.ceil(remaining/3600000);
- return [Math.floor(hours/24),hours%24];
+ return Math.ceil(remaining/86400000);
 }
 function updateCountdown(){
  const now=Date.now();
- countdownParts(now).forEach((value,i)=>{
-  document.getElementById(['cd-days','cd-hours'][i]).textContent=String(value).padStart(2,'0');
- });
+ document.getElementById('cd-days').textContent=String(countdownDays(now)).padStart(2,'0');
  const progress=Math.max(0,Math.min(1,(now-countdownStart)/countdownDuration));
  document.getElementById('cd-progress').style.width=(progress*100)+'%';
  const elapsedDays=Math.floor(Math.max(0,Math.min(countdownDuration,now-countdownStart))/86400000);
@@ -119,33 +157,6 @@ secret.onblur=()=>{pinned=false;reveal(false)};
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){pinned=false;reveal(false)}
 });
-const gamepad=document.querySelector('#gamepad').getContext('2d');
-// Pixel controller with a stepped cable, D-pad and face buttons.
-function rect(color,x,y,w,h){
- gamepad.fillStyle=color;
- gamepad.fillRect(x,y,w,h);
-}
-const edge='#17112f',light='#fff6df',shade='#aa92ea';
-for(const [x,y,w,h] of [[11,3,2,3],[11,2,6,1],[16,0,2,2]])rect(edge,x,y,w,h);
-for(let x=0;x<12;x++){
- const top=[11,8,6,5,4,4,4,4,4,5,5,5][x];
- const bottom=[18,19,20,20,20,19,18,17,16,15,15,15][x];
- for(const i of [x,23-x]){
-  rect(edge,i,top,1,bottom-top);
-  if(x){
-   rect(shade,i,top+1,1,bottom-top-2);
-   rect(light,i,top+1,1,bottom-top-4);
-  }
- }
-}
-rect(edge,3,9,6,2);
-rect(edge,5,7,2,6);
-rect('#675296',5,9,2,2);
-rect(edge,10,11,4,1);
-rect('#e54f89',18,7,3,3);
-rect('#8b4ae4',15,10,3,3);
-rect('#ffb2cb',18,7,2,1);
-rect('#cea6ff',15,10,2,1);
 const scene=document.querySelector('#scene'), c=scene.getContext('2d');
 const palettes=[
  ['#100f36','#433585','#ae5eaa','#ffad88','#774683','#392855','#17132f'],
@@ -218,5 +229,137 @@ function paint(){
 }
 setInterval(paint,60000); document.addEventListener('visibilitychange',paint); addEventListener('resize',paint);
 paint();
+
+// Discord presence: public Lanyard API. No credentials are embedded.
+(()=>{
+ const userId='428419835043512325';
+ const endpoint='https://api.lanyard.rest/v1/users/'+userId;
+ const el=id=>document.getElementById(id);
+ const avatar=el('discord-avatar'), dot=el('discord-dot');
+ const status=el('discord-status');
+ const statusNames={online:'Online',idle:'Idle',dnd:'Do Not Disturb',offline:'Offline'};
+ let socket=null,heartbeat=null,retry=null,lastData=0,revision=0,polling=false,avatarUrl='';
+ function render(data){
+  if(!data||String(data.discord_user?.id)!==userId)return false;
+  lastData=Date.now();revision++;
+  const u=data.discord_user,s=data.discord_status in statusNames?data.discord_status:'unknown';
+  status.textContent=statusNames[s]||'Status unavailable';status.dataset.status=s;dot.dataset.status=s;dot.hidden=false;
+  let url;
+  if(u.avatar&&/^[\w-]+$/.test(u.avatar))url='https://cdn.discordapp.com/avatars/'+userId+'/'+u.avatar+(u.avatar.startsWith('a_')?'.gif':'.png')+'?size=256';
+  else{const i=u.discriminator&&u.discriminator!=='0'?Number(u.discriminator)%5:Number((BigInt(userId)>>22n)%6n);url='https://cdn.discordapp.com/embed/avatars/'+i+'.png'}
+  if(url!==avatarUrl){avatarUrl=url;avatar.onload=()=>{avatar.hidden=false};avatar.onerror=()=>{avatar.hidden=true};avatar.src=url;}
+  return true;
+ }
+ function unavailable(message){
+  status.textContent=message;status.dataset.status='unknown';dot.dataset.status='unknown';dot.hidden=true;
+ }
+ async function poll(){
+  // Reconcile with REST even while the WebSocket is connected.
+  if(polling||navigator.onLine===false)return;polling=true;const version=revision;
+  try{
+   const response=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(10000)});
+   const result=await response.json();
+   // Do not overwrite a newer WebSocket update with an in-flight response.
+   if(revision!==version)return;
+   if(result.success&&render(result.data))return;
+   if(result.error?.code==='user_not_monitored')unavailable('Not connected');
+   else if(!lastData||Date.now()-lastData>60000)unavailable('Status unavailable');
+  }catch{if(revision===version&&(!lastData||Date.now()-lastData>60000))unavailable('Status unavailable');}
+  finally{polling=false;}
+ }
+ function connect(){
+  if(socket)return;
+  try{socket=new WebSocket('wss://api.lanyard.rest/socket')}catch{schedule();return;}
+  const ws=socket;let initialized=false;
+  const timeout=setTimeout(()=>{if(!initialized)ws.close()},15000);
+  ws.onmessage=event=>{
+   try{
+    const msg=JSON.parse(event.data);
+    if(msg.op===1){
+     clearInterval(heartbeat);const interval=Number(msg.d?.heartbeat_interval);
+     if(!Number.isFinite(interval)||interval<1000){ws.close();return;}
+     ws.send(JSON.stringify({op:2,d:{subscribe_to_id:userId}}));
+     heartbeat=setInterval(()=>{if(ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify({op:3}))},interval);
+    }else if(msg.op===0&&(msg.t==='INIT_STATE'||msg.t==='PRESENCE_UPDATE')){
+     if(render(msg.d)){initialized=true;clearTimeout(timeout);}
+    }
+   }catch{/* Ignore malformed payloads; REST fallback remains available. */}
+  };
+  ws.onerror=()=>ws.close();
+  ws.onclose=()=>{clearTimeout(timeout);clearInterval(heartbeat);if(socket===ws)socket=null;poll();schedule();};
+ }
+ function schedule(){clearTimeout(retry);retry=setTimeout(connect,15000);}
+ poll();connect();setInterval(poll,15000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();connect();}});
+ window.addEventListener('focus',()=>{poll();connect();});
+ window.addEventListener('online',()=>{poll();connect();});
+})();
+
+// Background music: use a permitted direct audio URL or a local audio file.
+(()=>{
+ // Change these settings together when changing songs. YouTube is a link, not the audio source.
+ const BGM={
+  title:'จดหมายรัก (Sincerely Yours)',
+  artist:'Proo Thunwa',
+  youtube:'https://www.youtube.com/watch?v=zrBPHUKcKow',
+  url:'./bgm.mp3', // Place an authorized audio file beside index.html, or use a direct HTTPS audio URL.
+  hookStart:60, // Temporary: set to the actual chorus position in seconds.
+  volume:0.30
+ };
+ const el=id=>document.getElementById(id);
+ const audio=el('bgm-audio'), play=el('bgm-play'), stop=el('bgm-stop'), mute=el('bgm-mute');
+ const seek=el('bgm-seek'), current=el('bgm-current'), duration=el('bgm-duration'), message=el('bgm-message');
+ el('bgm-title').textContent=BGM.title;el('bgm-title').href=BGM.youtube;
+ el('bgm-artist').textContent=BGM.artist;
+ audio.volume=BGM.volume;
+ let initialPosition=true, wantsPlay=false, playRequest=0, autoplayAttempted=false;
+ const format=t=>{const n=Math.floor(Math.max(0,Number.isFinite(t)?t:0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
+ const validDuration=()=>Number.isFinite(audio.duration)&&audio.duration>0;
+ function sync(){
+  const playing=!audio.paused&&!audio.ended&&!audio.error;
+  play.dataset.playing=String(playing);play.title=playing?'Pause':'Play';play.setAttribute('aria-label',play.title);
+  mute.setAttribute('aria-pressed',String(audio.muted));mute.title=audio.muted?'Unmute':'Mute';mute.setAttribute('aria-label',mute.title);
+  const valid=validDuration()&&!audio.error, total=valid?audio.duration:0;
+  seek.disabled=!valid;seek.max=String(total);seek.value=String(valid?Math.min(total,audio.currentTime):0);
+  seek.style.setProperty('--progress',(total?Math.min(100,audio.currentTime/total*100):0)+'%');
+  current.textContent=format(audio.currentTime);duration.textContent=valid?format(total):'--:--';
+  seek.setAttribute('aria-valuetext',current.textContent+' / '+duration.textContent);
+ }
+ function initializePosition(){
+  if(!initialPosition||!validDuration())return;
+  initialPosition=false;
+  audio.currentTime=BGM.hookStart<audio.duration?Math.max(0,BGM.hookStart):0;
+ }
+ async function startPlayback(){
+  const request=++playRequest;wantsPlay=true;message.textContent='';
+  if(audio.error)audio.load();
+  initializePosition();
+  try{await audio.play();if(request===playRequest&&wantsPlay)message.textContent='';}
+  catch(error){if(request===playRequest&&wantsPlay){wantsPlay=false;message.textContent=error.name==='NotAllowedError'?'Press play to start music':'BGM unavailable';}}
+  sync();
+ }
+ function attemptAutoplay(){if(autoplayAttempted)return;autoplayAttempted=true;startPlayback();}
+ audio.addEventListener('loadedmetadata',()=>{initializePosition();sync();attemptAutoplay();});
+ for(const event of ['durationchange','timeupdate','seeking','seeked','play','pause','ended','volumechange'])audio.addEventListener(event,sync);
+ audio.addEventListener('playing',()=>{if(!wantsPlay){audio.pause();return;}message.textContent='';sync();});
+ audio.addEventListener('error',()=>{++playRequest;wantsPlay=false;message.textContent='BGM unavailable — missing or unsupported audio';sync();});
+ play.addEventListener('click',()=>{
+  autoplayAttempted=true;
+  if(wantsPlay||!audio.paused){++playRequest;wantsPlay=false;audio.pause();message.textContent='';sync();}
+  else startPlayback();
+ });
+ stop.addEventListener('click',()=>{autoplayAttempted=true;initialPosition=false;++playRequest;wantsPlay=false;audio.pause();audio.currentTime=0;message.textContent='';sync();});
+ mute.addEventListener('click',()=>{audio.muted=!audio.muted;sync();});
+ seek.addEventListener('input',()=>{if(validDuration()){initialPosition=false;audio.currentTime=Number(seek.value);sync();}});
+ if(!BGM.url.trim()){
+  play.disabled=true;stop.disabled=true;mute.disabled=true;
+  message.textContent='Audio source not set · Open song on YouTube';
+  sync();return;
+ }
+ audio.src=BGM.url;
+ // Native looping restarts at 0, not the hook; the hook is applied once per page load.
+ if(audio.readyState>=1){initializePosition();attemptAutoplay();}
+ sync();
+})();
 </script>
 </html>
