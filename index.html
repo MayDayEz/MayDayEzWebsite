@@ -175,6 +175,14 @@ html:not(.entry-pending) main.is-idle{opacity:.08;pointer-events:none}
   opacity:var(--bass-pulse,0);
  }
 }
+
+/* Local clock, returning visitor greeting and outgoing navigation. */
+.live-clock{margin:7px auto 0;color:#fff8ecc9;font:12px/1.4 Consolas,'Courier New',monospace;letter-spacing:1.2px;text-shadow:0 1px 4px #100d25}
+.entry-welcome{display:block;margin:0 0 12px;color:#e7d5ff;font:400 clamp(14px,2vw,19px)/1.4 Georgia,serif;font-style:italic}
+.entry-welcome[hidden]{display:none!important}
+#exit-veil{position:fixed;inset:0;z-index:1001;background:#100d25;opacity:0;pointer-events:none;transition:opacity .35s ease}
+#exit-veil.is-leaving{opacity:1;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){#exit-veil{transition:none}}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div id="audio-glow" aria-hidden="true"></div>
@@ -229,9 +237,11 @@ html:not(.entry-pending) main.is-idle{opacity:.08;pointer-events:none}
 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></a>
 </nav>
 <div class="visitor-counter" lang="en" title="Approximate unique browsers since the counter was enabled; a random ID is stored locally."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="visitor-count">— Unique Visitors</span></div>
+<div class="live-clock" id="live-clock" lang="en" title="Your local time">--:--:--</div>
 </main>
+<div id="exit-veil" aria-hidden="true"></div>
 <div id="bgm-entry" class="bgm-entry" lang="en" role="dialog" aria-modal="true" aria-label="Enter website">
- <button id="bgm-enter" type="button" aria-label="Click to enter and play music"><span>click to enter...</span></button>
+ <button id="bgm-enter" type="button" aria-label="Click to enter and play music"><span><small id="entry-welcome" class="entry-welcome" hidden>Welcome back.</small>click to enter...</span></button>
 </div>
 <script>
 // Fixed start: 9 December 2026, midnight in Thailand (UTC+7).
@@ -537,9 +547,18 @@ paint();
   volume:0.05
  };
  const el=id=>document.getElementById(id);
- const audio=el('bgm-audio'), play=el('bgm-play'), mute=el('bgm-mute');
+ let audio=el('bgm-audio');
+ const play=el('bgm-play'), mute=el('bgm-mute');
  const volume=el('bgm-volume'), volumeValue=el('bgm-volume-value');
  const entry=el('bgm-entry'), entryButton=el('bgm-enter'), profile=document.querySelector('main');
+ // Local flag only. Read the existing visitor ID before registration runs.
+ const welcomeKey='maydayez.hasEntered.v1';
+ try{
+  const returning=localStorage.getItem(welcomeKey)==='1'||/^[0-9a-f-]{36}$/i.test(localStorage.getItem('maydayez.uniqueVisitor.v1')||'');
+  el('entry-welcome').hidden=!returning;
+ }catch{/* Private browsing may prevent recognition. */}
+ entryButton.addEventListener('click',()=>{try{localStorage.setItem(welcomeKey,'1');}catch{}});
+
  const root=document.documentElement;
  const closeEntry=()=>{
   if(!root.classList.contains('entry-pending')||root.classList.contains('entry-exiting'))return;
@@ -584,6 +603,77 @@ paint();
  const audioPrefs=loadAudioPreferences();
  audio.volume=audioPrefs.volume;
  audio.muted=audioPrefs.muted;
+ // The original element is the first deck; a second deck is prepared for overlap.
+ const otherDeck=document.createElement('audio');
+ otherDeck.preload='auto';otherDeck.loop=true;otherDeck.hidden=true;
+ audio.after(otherDeck);
+ const decks=[audio,otherDeck],deckGains=new Map();
+ let crossfade=null,attemptedLoop=false,crossfadeTimer=0,crossfadeDisabled=false;
+ const overlap=3;
+ function gainAt(deck,value){
+  const node=deckGains.get(deck);
+  if(node&&audioContext){const t=audioContext.currentTime;node.gain.cancelScheduledValues(t);node.gain.setValueAtTime(value,t);}
+ }
+ function resetOverlap(){
+  const pending=crossfade;crossfade=null;
+  if(pending){
+   gainAt(pending.from,1);gainAt(pending.to,0);
+   pending.from.loop=true;pending.to.pause();
+  }
+  for(const deck of decks)if(deck!==audio){gainAt(deck,0);deck.pause();}
+  gainAt(audio,1);audio.loop=true;attemptedLoop=false;
+ }
+ function finishOverlap(){
+  const mix=crossfade;if(!mix||!mix.started)return;
+  crossfade=null;audio=mix.to;audio.loop=true;
+  gainAt(audio,1);gainAt(mix.from,0);
+  mix.from.pause();mix.from.loop=true;
+  attemptedLoop=false;sync();refreshVisualizer();
+ }
+ function checkOverlap(){
+  if(!wantsPlay||audio.error||!deckGains.has(audio)||crossfadeDisabled||!audioContext||audioContext.state!=='running')return;
+  if(crossfade){
+   const mix=crossfade;
+   if(mix.to.error||(mix.started&&mix.to.paused)){resetOverlap();attemptedLoop=true;return;}
+   if(audio.ended||(mix.started&&audio.currentTime>=audio.duration-.035)){
+    if(mix.started)finishOverlap();else{resetOverlap();if(wantsPlay){audio.currentTime=0;audio.play().catch(()=>{});}}
+   }else if(audio.paused||audio.currentTime<mix.start-.5){resetOverlap();}
+   return;
+  }
+  if(audio.paused||!validDuration()||audio.duration<overlap*3||audio.seeking)return;
+  const remaining=audio.duration-audio.currentTime;
+  if(remaining>overlap+.5){attemptedLoop=false;return;}
+  if(attemptedLoop||remaining>overlap||remaining<.25)return;
+  const next=decks.find(d=>d!==audio);
+  if(!next||next.readyState<2||next.error)return;
+  attemptedLoop=true;
+  const mix={from:audio,to:next,start:audio.currentTime,started:false};
+  crossfade=mix;
+  gainAt(next,0);next.loop=true;next.volume=audio.volume;next.muted=audio.muted;
+  try{next.currentTime=0;}catch{resetOverlap();attemptedLoop=true;return;}
+  next.play().then(()=>{
+   if(crossfade!==mix){if(audio!==next)next.pause();return;}
+   const left=mix.from.duration-mix.from.currentTime;
+   if(!wantsPlay||mix.from.paused||left<.12||left>overlap+.2||audioContext.state!=='running'){
+    resetOverlap();attemptedLoop=true;return;
+   }
+   const now=audioContext.currentTime;
+   const out=deckGains.get(mix.from).gain,inc=deckGains.get(mix.to).gain;
+   // Equal-power overlap; the source clip also contains its own fades.
+   const a=Float32Array.from({length:64},(_,i)=>Math.cos(i/63*Math.PI/2));
+   const b=Float32Array.from({length:64},(_,i)=>Math.sin(i/63*Math.PI/2));
+   try{
+    out.cancelScheduledValues(now);inc.cancelScheduledValues(now);
+    out.setValueCurveAtTime(a,now,left);inc.setValueCurveAtTime(b,now,left);
+    mix.started=true;mix.from.loop=false;
+   }catch{resetOverlap();attemptedLoop=true;}
+  }).catch(()=>{if(crossfade===mix){resetOverlap();crossfadeDisabled=true;}});
+ }
+ function startOverlapTimer(){if(!crossfadeTimer)crossfadeTimer=setInterval(checkOverlap,80);}
+ function stopOverlapTimer(){if(crossfadeTimer)clearInterval(crossfadeTimer);crossfadeTimer=0;resetOverlap();}
+ function onActive(event,handler){for(const deck of decks)deck.addEventListener(event,e=>{if(deck===audio)handler(e);});}
+
+ otherDeck.volume=audio.volume;otherDeck.muted=audio.muted;
 
  // Full-width real-frequency spectrum. The ordinary music icon stays visible.
  const visualizer=el('bgm-visualizer');
@@ -670,7 +760,7 @@ paint();
   if(!visualFrame)visualFrame=requestAnimationFrame(drawVisualizer);
  }
  async function prepareVisualizer(){
-  if(!visualMotion.matches||!vc||visualStarting)return;
+  if(visualStarting)return;
   const Context=window.AudioContext||window.webkitAudioContext;
   if(!Context)return;
   visualStarting=true;
@@ -683,17 +773,26 @@ paint();
     meter.fftSize=4096;meter.smoothingTimeConstant=.65;
     meter.minDecibels=-90;meter.maxDecibels=-25;
     const data=new Uint8Array(meter.frequencyBinCount);
-    // Keep the established direct audio output path and analyse in parallel.
+    // Each deck feeds a gain stage; the analyser receives the same mixed audio as the listener.
     const source=audioContext.createMediaElementSource(audio);
-    source.connect(audioContext.destination);source.connect(meter);
+    const primaryGain=audioContext.createGain();primaryGain.gain.value=1;
+    source.connect(primaryGain);primaryGain.connect(audioContext.destination);primaryGain.connect(meter);
+    deckGains.set(audio,primaryGain);
     analyser=meter;spectrum=data;
+    try{
+     const standby=decks.find(d=>d!==audio);
+     const secondaryGain=audioContext.createGain();secondaryGain.gain.value=0;
+     const secondarySource=audioContext.createMediaElementSource(standby);
+     secondarySource.connect(secondaryGain);secondaryGain.connect(audioContext.destination);secondaryGain.connect(meter);
+     deckGains.set(standby,secondaryGain);
+    }catch{crossfadeDisabled=true;}
     audioContext.addEventListener('statechange',refreshVisualizer);
    }
    refreshVisualizer();
   }catch{/* Unsupported analysis must not prevent ordinary playback. */}
   finally{visualStarting=false;}
  }
- for(const event of ['playing','pause','ended','error','volumechange'])audio.addEventListener(event,refreshVisualizer);
+ for(const event of ['playing','pause','ended','error','volumechange'])onActive(event,refreshVisualizer);
  document.addEventListener('visibilitychange',refreshVisualizer);
  visualMotion.addEventListener('change',refreshVisualizer);
  let initialPosition=true, wantsPlay=false, playRequest=0;
@@ -724,18 +823,25 @@ paint();
   catch(error){if(request===playRequest&&wantsPlay){wantsPlay=false;message.textContent=error.name==='NotAllowedError'?'Press Play to start music':'BGM unavailable';}}
   sync();
  }
- audio.addEventListener('loadedmetadata',()=>{initializePosition();sync();});
- for(const event of ['durationchange','timeupdate','seeking','seeked','play','pause','ended','volumechange'])audio.addEventListener(event,sync);
- audio.addEventListener('playing',()=>{if(!wantsPlay){audio.pause();return;}message.textContent='';sync();});
- audio.addEventListener('error',()=>{++playRequest;wantsPlay=false;message.textContent='BGM unavailable — missing or unsupported audio';sync();});
+ onActive('loadedmetadata',()=>{initializePosition();sync();});
+ for(const event of ['durationchange','timeupdate','seeking','seeked','play','pause','ended','volumechange'])onActive(event,sync);
+ onActive('timeupdate',checkOverlap);
+ onActive('ended',()=>{
+  if(crossfade?.started){finishOverlap();return;}
+  if(wantsPlay){resetOverlap();audio.currentTime=0;audio.play().catch(()=>{});}
+ });
+ onActive('seeking',()=>{if(crossfade)resetOverlap();});
+ onActive('playing',()=>{if(!wantsPlay){audio.pause();return;}message.textContent='';startOverlapTimer();sync();});
+ onActive('pause',()=>{if(!audio.ended&&!wantsPlay)stopOverlapTimer();});
+ onActive('error',()=>{++playRequest;wantsPlay=false;stopOverlapTimer();message.textContent='BGM unavailable — missing or unsupported audio';sync();});
  play.addEventListener('click',()=>{
-  if(wantsPlay||!audio.paused){++playRequest;wantsPlay=false;audio.pause();message.textContent='';sync();}
+  if(wantsPlay||!audio.paused){++playRequest;wantsPlay=false;stopOverlapTimer();audio.pause();message.textContent='';sync();}
   else startPlayback();
  });
  const volumeControl=el('bgm-volume-control');
  const touchVolume=matchMedia('(hover: none), (pointer: coarse)');
  mute.addEventListener('click',()=>{
-  audio.muted=!audio.muted;
+  audio.muted=!audio.muted;for(const deck of decks)if(deck!==audio)deck.muted=audio.muted;
   if(touchVolume.matches)volumeControl.dataset.open='true';
   saveAudioPreferences();sync();
  });
@@ -751,7 +857,7 @@ paint();
    if(volumeControl.contains(document.activeElement))document.activeElement.blur();
   }
  });
- volume.addEventListener('input',()=>{audio.volume=Number(volume.value)/100;if(audio.volume>0&&audio.muted)audio.muted=false;saveAudioPreferences();sync();});
+ volume.addEventListener('input',()=>{audio.volume=Number(volume.value)/100;if(audio.volume>0&&audio.muted)audio.muted=false;for(const deck of decks)if(deck!==audio){deck.volume=audio.volume;deck.muted=audio.muted;}saveAudioPreferences();sync();});
  // Every new page load requires one explicit gesture. Start audio within that gesture.
  el('bgm-enter').addEventListener('click',()=>{
   if(!root.classList.contains('entry-pending')||root.classList.contains('entry-exiting'))return;
@@ -760,14 +866,14 @@ paint();
  });
  entry.addEventListener('keydown',event=>{if(event.key==='Tab'){event.preventDefault();entryButton.focus({preventScroll:true});}});
  openEntry();
- seek.addEventListener('input',()=>{if(validDuration()){initialPosition=false;audio.currentTime=Number(seek.value);sync();}});
+ seek.addEventListener('input',()=>{if(validDuration()){initialPosition=false;resetOverlap();audio.currentTime=Number(seek.value);sync();}});
  if(!BGM.url.trim()){
   play.disabled=true;mute.disabled=true;volume.disabled=true;
   message.textContent='Audio source not set · Open song on YouTube';
   sync();return;
  }
- audio.src=BGM.url;
- // Native looping restarts at 0, not the hook; the hook is applied once per page load.
+ audio.src=BGM.url;otherDeck.src=BGM.url;
+ // Native looping remains available when overlap playback is unsupported.
  if(audio.readyState>=1)initializePosition();
  sync();
 })();
@@ -993,6 +1099,30 @@ paint();
  new MutationObserver(resetIdle).observe(root,{attributes:true,attributeFilter:['class']});
  document.addEventListener('visibilitychange',syncVisibility);
  syncVisibility();
+})();
+</script>
+
+<script>
+(()=>{
+ const clock=document.getElementById('live-clock');
+ const fmt=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+ function updateClock(){if(!document.hidden)clock.textContent=fmt.format(new Date());}
+ updateClock();setInterval(updateClock,1000);
+ document.addEventListener('visibilitychange',updateClock);
+ // Opening a new tab via modifiers keeps normal browser behavior.
+ const veil=document.getElementById('exit-veil');
+ let leaving=false;
+ document.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  const link=event.target.closest('nav a,#bgm-title');
+  if(!link||!/^https:\/\//.test(link.href)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  event.preventDefault();
+  if(leaving)return;leaving=true;
+  veil.classList.add('is-leaving');
+  const url=link.href;
+  setTimeout(()=>{location.assign(url);},360);
+ });
+ window.addEventListener('pageshow',()=>{leaving=false;veil.classList.remove('is-leaving');});
 })();
 </script>
 </html>
