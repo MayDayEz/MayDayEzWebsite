@@ -162,6 +162,19 @@ html.entry-pending #audio-glow{visibility:hidden}
 html:not(.entry-pending) main{transition:opacity .75s ease}
 html:not(.entry-pending) main.is-idle{opacity:.08;pointer-events:none}
 @media(prefers-reduced-motion:reduce){html:not(.entry-pending) main{transition:none}}
+
+/* Pixel cursor: preserve native text, disabled and slider behavior. */
+@media(hover:hover) and (pointer:fine){
+ body{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23211638%22%20d%3D%22M2%201H5V3H7V5H9V7H11V9H13V11H15V13H11V16H13V21H9V19H7V15H5V17H2Z%22%2F%3E%3Cpath%20fill%3D%22%23fff2d9%22%20d%3D%22M3%203H5V5H7V7H9V9H11V11H13V12H9V16H11V19H9V16H7V13H5V15H3Z%22%2F%3E%3Cpath%20fill%3D%22%23c6a2ff%22%20d%3D%22M3%204H5V6H7V8H9V10H11V12H8V13H3Z%22%2F%3E%3C%2Fsvg%3E") 2 1,auto}
+ a,button:not(:disabled),.secret,.bgm-entry button:not(:disabled){cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23211638%22%20d%3D%22M8%201H12V8H14V6H17V8H20V10H22V17H20V22H8V19H6V16H4V12H7V14H8Z%22%2F%3E%3Cpath%20fill%3D%22%23fff2d9%22%20d%3D%22M9%203H11V12H13V9H16V11H19V12H20V17H18V20H10V18H8V15H6V13H7V16H9Z%22%2F%3E%3Cpath%20fill%3D%22%23c6a2ff%22%20d%3D%22M10%2017H18V20H10Z%22%2F%3E%3C%2Fsvg%3E") 9 2,pointer}
+}
+@media(prefers-reduced-motion:no-preference){
+ .bgm-player::before,.countdown::before,nav a::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 1px #e6c6ff,0 0 15px 2px #c6a2ff;
+  opacity:var(--bass-pulse,0);
+ }
+}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div id="audio-glow" aria-hidden="true"></div>
@@ -427,6 +440,30 @@ paint();
  const el=id=>document.getElementById(id);
  const avatar=el('discord-avatar'), dot=el('discord-dot');
  const status=el('discord-status');
+ // Reuse the live Discord state; no second presence request or external icon.
+ const favicon=document.createElement('canvas');favicon.width=32;favicon.height=32;
+ const iconCtx=favicon.getContext('2d'),iconLink=document.createElement('link');
+ iconLink.rel='icon';iconLink.type='image/png';iconLink.sizes='32x32';
+ document.head.appendChild(iconLink);
+ const colors={online:'#23a55a',idle:'#f0b232',dnd:'#f23f43',offline:'#8790a0',unknown:'#8790a0'};
+ let previousIcon='';
+ function updateIcon(){
+  if(!iconCtx)return;
+  const state=dot.dataset.status||'unknown';
+  if(previousIcon===state)return;
+  previousIcon=state;
+  iconCtx.clearRect(0,0,32,32);
+  iconCtx.fillStyle='#211638';iconCtx.fillRect(3,1,26,30);iconCtx.fillRect(1,3,30,26);
+  iconCtx.fillStyle='#c6a2ff';
+  iconCtx.fillRect(7,7,4,18);iconCtx.fillRect(21,7,4,18);
+  iconCtx.fillRect(11,9,3,5);iconCtx.fillRect(18,9,3,5);iconCtx.fillRect(14,12,4,5);
+  iconCtx.fillStyle='#211638';iconCtx.fillRect(20,20,12,12);
+  iconCtx.fillStyle=colors[state]||colors.unknown;iconCtx.fillRect(23,22,6,9);iconCtx.fillRect(22,23,9,6);
+  iconLink.href=favicon.toDataURL('image/png');
+ }
+ new MutationObserver(updateIcon).observe(dot,{attributes:true,attributeFilter:['data-status']});
+ updateIcon();
+
  const statusNames={online:'Online',idle:'Idle',dnd:'Do Not Disturb',offline:'Offline'};
  let socket=null,heartbeat=null,retry=null,lastData=0,revision=0,polling=false,avatarUrl='';
  function render(data){
@@ -557,6 +594,7 @@ paint();
   if(visualFrame)cancelAnimationFrame(visualFrame);
   visualFrame=0;visualLast=0;visualizer.hidden=true;barLevels.fill(0);
   audioLight=0;audioGlow.style.opacity='0';
+  document.querySelector('main').style.removeProperty('--bass-pulse');
   if(vc)vc.clearRect(0,0,visualizer.width,visualizer.height);
  }
  function resizeVisualizer(){
@@ -594,6 +632,7 @@ paint();
    const lightTarget=Math.max(0,(bassLevel-.18)/.82)*.32;
    audioLight+=(lightTarget-audioLight)*(1-Math.exp(-dt/220));
    audioGlow.style.opacity=audioLight.toFixed(3);
+   document.querySelector('main').style.setProperty('--bass-pulse',(audioLight*.95).toFixed(3));
    const w=visualizer.width,h=visualizer.height,count=bands.length*2,step=w/count;
    vc.clearRect(0,0,w,h);
    for(let i=0;i<bands.length;i++){
@@ -816,6 +855,46 @@ paint();
   }));
  }
  function pixel(color,x,y,w=1,h=1){ctx.fillStyle=color;ctx.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h));}
+
+ // Decorative constellation patterns, intentionally not a geographic star map.
+ const constellations=[
+  {x:.13,y:.14,points:[[0,0],[.035,.025],[.071,.012],[.095,.059],[.055,.08],[.035,.025]],phase:0},
+  {x:.61,y:.10,points:[[0,.055],[.025,.01],[.054,.044],[.082,0],[.11,.052]],phase:1.7},
+  {x:.28,y:.33,points:[[0,0],[.038,.038],[.075,.028],[.105,.07]],phase:3.2}
+ ];
+ function drawNightSky(w,h){
+  // Two slow, translucent aurora ribbons; keep all light above the mountains.
+  const step=mouse.matches?3:5;
+  for(let band=0;band<2;band++){
+   const rgb=band?'177,139,255':'104,231,198';
+   const start=w*(band?.22:.06),end=w*(band?.94:.86),width=end-start;
+   for(let x=start;x<end;x+=step){
+    const u=(x-start)/width,edge=Math.sin(Math.PI*u)**2;
+    const wave=Math.sin(u*8.5+elapsed*.13+band*2)+.45*Math.sin(u*17-elapsed*.10);
+    const y=h*(.16+band*.09+.035*wave);
+    const height=h*(.045+.045*(.5+.5*Math.sin(u*10+elapsed*.18)));
+    for(let stripe=0;stripe<5;stripe++){
+     const a=edge*(1-stripe/5)*(band?.043:.065);
+     pixel('rgba('+rgb+','+a.toFixed(3)+')',x,y+stripe*height/5,step,height/5+1);
+    }
+   }
+  }
+  const size=Math.min(w,h*1.8);
+  for(const group of constellations){
+   const pts=group.points.map(([x,y])=>[Math.floor(group.x*w+x*size),Math.floor(group.y*h+y*h)]);
+   const alpha=.22+.13*(.5+.5*Math.sin(elapsed*.55+group.phase));
+   for(let i=1;i<pts.length;i++){
+    const [ax,ay]=pts[i-1],[bx,by]=pts[i];
+    const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)));
+    for(let j=0;j<n;j+=2)pixel('rgba(214,212,255,'+(alpha*.47).toFixed(3)+')',ax+(bx-ax)*j/n,ay+(by-ay)*j/n);
+   }
+   for(const [x,y] of pts){
+    pixel('rgba(255,245,225,'+(alpha+.40).toFixed(3)+')',x,y);
+    pixel('rgba(231,220,255,'+(alpha*.30).toFixed(3)+')',x-1,y,3);
+    pixel('rgba(231,220,255,'+(alpha*.30).toFixed(3)+')',x,y-1,1,3);
+   }
+  }
+ }
  function draw(t){
   frame=0;
   if(!motion.matches||document.hidden||root.classList.contains('entry-pending')){ctx.clearRect(0,0,layer.width,layer.height);last=0;return;}
@@ -827,6 +906,7 @@ paint();
   if(w!==layer.width||h!==layer.height||p!==mode){layer.width=w;layer.height=h;mode=p;seed(w,h);elapsed=0;}
   waterTime+=dt;compositeScene();
   ctx.clearRect(0,0,w,h);
+  if(mode==='night')drawNightSky(w,h);
   for(const o of items){
    const phase=elapsed*o.speed+o.phase;
    if(mode==='morning'){
