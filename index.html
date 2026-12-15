@@ -30,7 +30,9 @@ a svg:last-child{margin-left:auto;color:#ded3ff}
 
 
 :is(a):hover{transform:translateY(-3px);border-color:#fff3dc}
-:focus-visible{outline:3px solid #ffe792;outline-offset:5px}
+:focus:not(:focus-visible){outline:none}
+:focus-visible{outline:2px solid #c6a2ff;outline-offset:2px}
+.bgm-title:focus-visible{border-radius:4px}
 main:focus{outline:none}
 a:active{transform:translateY(2px)}
 @media(max-width:380px){a{padding:12px;gap:12px}}
@@ -63,7 +65,8 @@ a:active{transform:translateY(2px)}
 .bgm-player{margin:17px auto 0;padding:13px 15px 12px;text-align:left;background:#191432cf;border:2px solid #ffffff50;border-radius:18px;box-shadow:0 5px #100d25}
 .bgm-top{display:flex;align-items:center;gap:10px}
 .bgm-note{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:10px;background:#ffffff15;color:#c6a2ff}
-.bgm-info{flex:1;min-width:0}.bgm-title{display:block;font-size:14px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;transition:none;text-decoration:none}.bgm-title:hover,.bgm-title:active{transform:none;text-decoration:underline}.bgm-subtitle{font-size:11px;color:#d6cfea;margin-top:3px}
+.bgm-info{flex:1;min-width:0}.bgm-title{display:block;font-size:14px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;transition:none;text-decoration:none}.bgm-title:hover,.bgm-title:active{transform:none;text-decoration:underline}.bgm-subtitle{font-size:11px;color:#d6cfea;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bgm-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bgm-buttons{display:flex;align-items:center;gap:5px;flex:none}
 .bgm-button{display:grid;place-items:center;width:34px;height:34px;padding:0;background:transparent;border:1px solid transparent;border-radius:9px;color:#fff8ec;cursor:pointer}
 .bgm-button:hover{background:#ffffff15;border-color:#ffffff50}.bgm-button:disabled{opacity:.45;cursor:default}
@@ -193,7 +196,7 @@ html.entry-pending #screen-edge-glow{visibility:hidden}
 .favorite-open{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:11px auto 0;padding:7px 13px;background:#19143290;border:1px solid #ffffff40;border-radius:10px;color:#fff8ec;font:600 12px/1.4 Segoe UI,Tahoma,sans-serif;cursor:pointer}
 .favorite-open:hover{background:#35254e;border-color:#e7d5ff}
 .favorite-open svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
-#favorite-dialog{position:fixed;inset:0;margin:auto;width:min(444px,calc(100vw - 20px));max-height:calc(100vh - 32px);max-height:calc(100svh - 32px);padding:16px;background:#191432f2;color:#fff8ec;border:1px solid #c6a2ff66;border-radius:18px;box-shadow:0 6px #100d25,0 18px 50px #100d2570;overflow:auto;text-align:left}
+#favorite-dialog{position:fixed;inset:0;margin:auto;width:min(442px,calc(100vw - 6px));max-height:calc(100vh - 32px);max-height:calc(100svh - 32px);padding:16px;background:#191432f2;color:#fff8ec;border:1px solid #c6a2ff66;border-radius:18px;box-shadow:0 6px #100d25,0 18px 50px #100d2570;overflow:auto;text-align:left}
 #favorite-dialog::backdrop{background:#100d2599;backdrop-filter:blur(5px)}
 #favorite-dialog[open]{animation:fav-enter .22s ease-out}
 @keyframes fav-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -210,13 +213,14 @@ html.entry-pending #screen-edge-glow{visibility:hidden}
 .bgm-note{overflow:hidden;position:relative}
 .bgm-note img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .favorite-list .bgm-player.is-previewing{border-color:#c6a2ff}
+.favorite-card .bgm-play{pointer-events:none;cursor:default}
+.favorite-card .bgm-play[data-unavailable=true]{opacity:.45}
+.favorite-open[aria-expanded=true]{background:#35254e;border-color:#c6a2ff}
 .favorite-list .bgm-player:last-child .bgm-volume-panel{top:auto;bottom:100%;padding-bottom:3px}
 .favorite-status{margin:10px 0 0;color:#d6cfea;font-size:11px;line-height:1.4}
 .favorite-status:empty{margin:0;min-height:0}
 @media(min-width:1320px){
- .favorite-open{display:none}
  #favorite-dialog[open]:not(:modal){inset:auto;top:50%;right:calc(50% + 204px + 16px);translate:0 -50%;margin:0;width:432px;max-height:calc(100svh - 36px);padding:12px;background:transparent;backdrop-filter:none;border:0;box-shadow:none;transition:opacity .75s ease}
- #favorite-dialog[open]:not(:modal) .favorite-close{display:none}
  html:has(main.is-idle) #favorite-dialog[open]:not(:modal){opacity:.08;pointer-events:none}
 }
 @media(prefers-reduced-motion:reduce){#favorite-dialog[open]{animation:none;transition:none!important}}
@@ -275,13 +279,13 @@ html.entry-pending #screen-edge-glow{visibility:hidden}
 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></a>
 </nav>
 <div class="visitor-counter" lang="en" title="Approximate unique browsers since the counter was enabled; a random ID is stored locally."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="visitor-count">— Unique Visitors</span></div>
-<button class="favorite-open" id="favorite-open" type="button" aria-haspopup="dialog" lang="en"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3h3m12 1a3 3 0 1 1-3-3h3"/></svg>Favorite Songs</button>
+<button class="favorite-open" id="favorite-open" type="button" aria-haspopup="dialog" aria-controls="favorite-dialog" aria-expanded="false" lang="en"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3h3m12 1a3 3 0 1 1-3-3h3"/></svg>Favorite Songs</button>
 <div class="live-clock" id="live-clock" lang="en" title="Your local time">--:--:--</div>
 </main>
 
 <dialog id="favorite-dialog" aria-labelledby="favorite-title" lang="en">
  <div class="favorite-header"><div class="favorite-heading"><span class="favorite-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3h3m12 1a3 3 0 1 1-3-3h3M9 9l12-2"/></svg></span><div><h2 id="favorite-title">Favorite Songs</h2><span id="favorite-count" class="favorite-count">My collection</span></div></div><button class="favorite-close" id="favorite-close" type="button" aria-label="Close">×</button></div>
- <p class="favorite-subtitle">A little collection of songs I love.<br>Hover or press play to preview.</p>
+ <p class="favorite-subtitle">A little collection of songs I love.<br><span id="favorite-hint">Hover a song to preview.</span></p>
  <div class="favorite-list" id="favorite-list"></div>
  <p class="favorite-status" id="favorite-status" role="status"></p>
 </dialog>
@@ -1022,7 +1026,7 @@ paint();
  const favoriteDialog=el('favorite-dialog'),favoriteList=el('favorite-list'),favoriteStatus=el('favorite-status');
  const preview=new Audio();preview.preload='none';preview.loop=false;
  const favoritePointer=matchMedia('(hover: hover) and (pointer: fine)');
- let favoriteRows=[],favoritesLoaded=false,favoritesLoading=false,previewRow=null,previewMode='',hoverTimer=0,previewRevision=0,resumeBGM=false,previewSession=false;
+ let favoriteRows=[],favoritesLoaded=false,favoritesLoading=false,previewRow=null,hoverTimer=0,previewRevision=0,resumeBGM=false,previewSession=false;
 
  // Clone the live BGM markup, retaining shared classes, SVGs and accessibility.
  // Snapshot before cloning any favorite; all per-card IDs are rewritten.
@@ -1050,8 +1054,7 @@ paint();
    const active=row===previewRow;
    row.node.classList.toggle('is-previewing',active);
    row.button.dataset.playing=String(active);
-   row.button.title=active?'Pause':'Play';
-   row.button.setAttribute('aria-label',(active?'Pause preview: ':'Play preview: ')+row.song.title);
+   row.button.title=active?'Previewing':'Hover to preview';
    favoriteTime(row);
   }
   updateFavoriteVolume();
@@ -1063,11 +1066,11 @@ paint();
   ++playRequest;wantsPlay=false;cancelPauseFade();freezeVisualizer();
   fadeMaster(0,0);stopOverlapTimer();audio.pause();sync();refreshVisualizer();
  }
- function stopPreview(resume=true,reset=false){
+ function stopPreview(resume=true){
   cancelHover();++previewRevision;
   const row=previewRow;
-  if(row)row.position=reset||previewMode==='hover'?0:(Number.isFinite(preview.currentTime)?preview.currentTime:row.position);
-  previewRow=null;previewMode='';
+  if(row)row.position=0;
+  previewRow=null;
   preview.pause();preview.removeAttribute('src');preview.load();
   updateFavoriteRows();favoriteStatus.textContent='';
   if(resume&&previewSession){
@@ -1075,19 +1078,16 @@ paint();
    if(shouldResume)void startPlayback();
   }
  }
- async function playPreview(row,mode){
-  cancelHover();if(!favoriteDialog.open||!row.available)return;
-  if(previewRow===row&&mode==='manual'){stopPreview();return;}
+ async function playPreview(row){
+  cancelHover();if(!favoriteDialog.open||!row.available||!favoritePointer.matches||!row.node.matches(':hover'))return;
   if(previewRow===row)return;
   if(audio.muted||audio.volume===0){favoriteStatus.textContent='Unmute or increase the music volume to preview.';return;}
   stopPreview(false);
   suspendForPreview();
-  const version=++previewRevision;previewRow=row;previewMode=mode;
+  const version=++previewRevision;previewRow=row;row.position=0;
   preview.volume=audio.volume;preview.muted=audio.muted;
   preview.src=row.url;updateFavoriteRows();favoriteStatus.textContent='';
   try{
-   if(mode==='hover')row.position=0;
-   if(row.position>0)preview.currentTime=row.position;
    await preview.play();
    if(version!==previewRevision||!favoriteDialog.open)return;
    updateFavoriteRows();
@@ -1098,7 +1098,7 @@ paint();
  }
  preview.addEventListener('loadedmetadata',()=>{if(previewRow){previewRow.duration=preview.duration;favoriteTime(previewRow);}});
  for(const event of ['timeupdate','durationchange','seeked'])preview.addEventListener(event,()=>{if(previewRow)favoriteTime(previewRow);});
- preview.addEventListener('ended',()=>{if(previewRow)stopPreview(true,true);});
+ preview.addEventListener('ended',()=>{if(previewRow)stopPreview();});
  preview.addEventListener('error',()=>{if(previewRow&&preview.error){const row=previewRow;stopPreview();row.message.textContent='Preview unavailable.';}});
  function makeFavorite(song){
   if(!song||typeof song.title!=='string'||typeof song.artist!=='string'||typeof song.file!=='string'||!song.file.endsWith('.mp3')||/[\\/]/.test(song.file))return;
@@ -1115,29 +1115,30 @@ paint();
   get('bgm-artist').textContent=song.artist;
   setSongArt(node,link.href);
   const row={song,node,url,available:false,duration:NaN,position:0,button:get('bgm-play'),mute:get('bgm-mute'),volume:get('bgm-volume'),volumeValue:get('bgm-volume-value'),control:get('bgm-volume-control'),seek:get('bgm-seek'),current:get('bgm-current'),total:get('bgm-duration'),message:get('bgm-message')};
-  row.button.disabled=true;row.button.dataset.playing='false';row.message.textContent='';
+  // The same play/pause SVG and dimensions, but a passive state indicator, not a button.
+  const indicator=document.createElement('span');indicator.className=row.button.className;indicator.id=row.button.id;indicator.innerHTML=row.button.innerHTML;indicator.dataset.playing='false';indicator.dataset.unavailable='true';indicator.setAttribute('aria-hidden','true');row.button.replaceWith(indicator);row.button=indicator;row.message.textContent='';
   delete row.control.dataset.open;
   favoriteRows.push(row);favoriteList.append(node);updateFavoriteRows();
   node.addEventListener('pointerenter',event=>{
    if(!favoritePointer.matches||event.pointerType!=='mouse'||!row.available)return;
-   cancelHover();hoverTimer=setTimeout(()=>{hoverTimer=0;void playPreview(row,'hover');},500);
+   cancelHover();row.message.textContent='';hoverTimer=setTimeout(()=>{
+    hoverTimer=0;if(node.matches(':hover'))void playPreview(row);
+   },500);
   });
-  node.addEventListener('pointerleave',()=>{cancelHover();if(previewRow===row&&previewMode==='hover')stopPreview();});
-  row.button.addEventListener('click',()=>{row.message.textContent='';void playPreview(row,'manual');});
+  for(const event of ['pointerleave','pointercancel'])node.addEventListener(event,()=>{
+   cancelHover();if(previewRow===row)stopPreview();
+  });
   row.seek.addEventListener('input',()=>{
    if(!row.available||!Number.isFinite(row.duration))return;
-   row.position=Number(row.seek.value);
-   if(previewRow===row){previewMode='manual';preview.currentTime=row.position;}
+   if(previewRow===row){row.position=Number(row.seek.value);preview.currentTime=row.position;}
    favoriteTime(row);
   });
   row.mute.addEventListener('click',()=>{
-   cancelHover();
    mute.click();if(touchVolume.matches)row.control.dataset.open='true';updateFavoriteVolume();
   });
   row.volume.addEventListener('input',()=>{
-   cancelHover();volume.value=row.volume.value;volume.dispatchEvent(new Event('input',{bubbles:true}));updateFavoriteVolume();
+   volume.value=row.volume.value;volume.dispatchEvent(new Event('input',{bubbles:true}));updateFavoriteVolume();
   });
-  row.control.addEventListener('pointerenter',cancelHover);
   row.control.addEventListener('keydown',event=>{if(event.key==='Escape'){delete row.control.dataset.open;document.activeElement?.blur();}});
   title.addEventListener('click',()=>{if(previewRow)stopPreview();});
   return row;
@@ -1147,7 +1148,7 @@ paint();
    const response=await fetch(row.url,{method:'HEAD',cache:'no-store'});
    row.available=response.ok&&!/text\/html/i.test(response.headers.get('content-type')||'');
   }catch{row.available=false;}
-  row.button.disabled=!row.available;row.message.textContent=row.available?'':'Preview unavailable';
+  row.button.dataset.unavailable=String(!row.available);row.message.textContent=row.available?'':'Preview unavailable';
   if(row.available&&!Number.isFinite(row.duration)){
    // Metadata only; no new playback deck is connected to the output.
    const probe=new Audio();probe.preload='metadata';
@@ -1176,24 +1177,41 @@ paint();
   finally{favoritesLoading=false;}
  }
  const favoriteWide=matchMedia('(min-width: 1320px)');
+ const favoriteToggle=el('favorite-open');
+ function syncFavoriteToggle(){
+  favoriteToggle.setAttribute('aria-expanded',String(favoriteDialog.open));
+ }
+ function openFavorites(){
+  if(favoriteDialog.open||root.classList.contains('entry-pending'))return;
+  if(favoriteWide.matches)favoriteDialog.show();else favoriteDialog.showModal();
+  syncFavoriteToggle();void loadFavorites();
+ }
+ function closeFavorites(){
+  if(favoriteDialog.open)favoriteDialog.close();
+  cancelHover();if(previewRow||previewSession)stopPreview();
+  syncFavoriteToggle();
+ }
  function syncFavoriteLayout(){
-  if(root.classList.contains('entry-pending'))return;
-  if(favoriteWide.matches){
-   if(favoriteDialog.matches(':modal'))favoriteDialog.close();
-   if(!favoriteDialog.open){favoriteDialog.setAttribute('open','');void loadFavorites();}
-  }else if(favoriteDialog.open&&!favoriteDialog.matches(':modal')){
-   favoriteDialog.removeAttribute('open');stopPreview();
+  // Responsive changes never open a previously closed collection.
+  if(!favoriteDialog.open)return;
+  if(favoriteWide.matches===favoriteDialog.matches(':modal')){
+   stopPreview();favoriteDialog.close();openFavorites();
   }
  }
- el('favorite-open').addEventListener('click',()=>{if(!favoriteDialog.open){favoriteDialog.showModal();void loadFavorites();}});
- el('favorite-close').addEventListener('click',()=>{if(favoriteDialog.matches(':modal'))favoriteDialog.close();});
- favoriteDialog.addEventListener('click',event=>{if(favoriteDialog.matches(':modal')&&event.target===favoriteDialog){const r=favoriteDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)favoriteDialog.close();}});
- favoriteDialog.addEventListener('close',()=>{if(favoriteDialog.open)return;stopPreview();if(!favoriteWide.matches)el('favorite-open').focus({preventScroll:true});});
+ favoriteToggle.addEventListener('click',()=>{if(favoriteDialog.open)closeFavorites();else openFavorites();});
+ el('favorite-close').addEventListener('click',closeFavorites);
+ favoriteDialog.addEventListener('click',event=>{if(favoriteDialog.matches(':modal')&&event.target===favoriteDialog){const r=favoriteDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeFavorites();}});
+ favoriteDialog.addEventListener('close',()=>{if(favoriteDialog.open)return;cancelHover();if(previewRow||previewSession)stopPreview();syncFavoriteToggle();favoriteToggle.focus({preventScroll:true});});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&favoriteDialog.open&&!event.defaultPrevented){event.preventDefault();closeFavorites();}});
  document.addEventListener('pointerdown',event=>{for(const row of favoriteRows)if(!row.control.contains(event.target))delete row.control.dataset.open;});
  onActive('volumechange',updateFavoriteVolume);
  favoriteWide.addEventListener('change',syncFavoriteLayout);
- new MutationObserver(syncFavoriteLayout).observe(root,{attributes:true,attributeFilter:['class']});
- syncFavoriteLayout();
+ function syncFavoritePointer(){
+  el('favorite-hint').textContent=favoritePointer.matches?'Hover a song to preview.':'Hover previews require a mouse. Tap a title to open YouTube.';
+  if(!favoritePointer.matches){cancelHover();if(previewRow||previewSession)stopPreview();}
+ }
+ favoritePointer.addEventListener('change',syncFavoritePointer);
+ syncFavoritePointer();syncFavoriteToggle();
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&(previewRow||previewSession))stopPreview();});
  window.addEventListener('pagehide',()=>{if(previewRow||previewSession)stopPreview(false);});
 
