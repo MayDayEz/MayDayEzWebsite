@@ -39,6 +39,16 @@ a:active{transform:translateY(2px)}
 @media(max-width:380px){a{padding:12px;gap:12px}}
 @media(max-height:630px){#gamepad{width:96px;height:80px}nav{margin-top:18px}body{padding-bottom:32px}}
 @media(prefers-reduced-motion:reduce){a{transition:none}}
+
+/* 30-day countdown */
+.countdown{margin:18px auto 0;padding:14px 15px 12px;background:#191432cf;border:2px solid #ffffff50;border-radius:18px;box-shadow:0 5px #100d25}
+.countdown-title{margin:0 0 10px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#ded3ff}
+.countdown-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.countdown-unit{padding:8px 2px;background:#ffffff0b;border:1px solid #ffffff24;border-radius:9px}
+.countdown-value{display:block;font:700 clamp(20px,6vw,30px)/1.1 Consolas,'Courier New',monospace;font-variant-numeric:tabular-nums;color:#fff8ec}
+.countdown-label{display:block;margin-top:4px;color:#d6cfea;font-size:10px;letter-spacing:.6px;text-transform:uppercase}
+.countdown-track{height:4px;margin-top:12px;border-radius:4px;background:#ffffff20;overflow:hidden}
+.countdown-fill{height:100%;width:0;background:#c6a2ff;border-radius:4px}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
 
@@ -49,6 +59,14 @@ a:active{transform:translateY(2px)}
  <span class="hint"><span aria-hidden="true">✦ … ✦</span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Reveal quote</span></span>
  <span class="quote" id="quote"><span>Caught between wanting you to know</span> <span>and hoping you never find out.</span></span>
 </button>
+<section class="countdown" lang="en" aria-label="Time left to decide">
+ <h2 class="countdown-title">Do It or Let It Go</h2>
+ <div class="countdown-grid" role="timer" aria-live="off">
+  <div class="countdown-unit"><span class="countdown-value" id="cd-days">--</span><span class="countdown-label">Days</span></div>
+  <div class="countdown-unit"><span class="countdown-value" id="cd-hours">--</span><span class="countdown-label">Hours</span></div>
+ </div>
+ <div class="countdown-track" aria-hidden="true"><div class="countdown-fill" id="cd-progress"></div></div>
+</section>
 <nav aria-label="ช่องทางติดตาม">
 <a href="https://www.twitch.tv/maydayez" target="_blank" rel="noopener noreferrer">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg>
@@ -59,13 +77,34 @@ a:active{transform:translateY(2px)}
 <strong>Discord</strong>
 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></a>
 </nav>
-<a class="song" href="https://youtu.be/ABDIqJbjr_w" target="_blank" rel="noopener noreferrer" title="ฟังบน YouTube">
+<a class="song" href="https://www.youtube.com/watch?v=zrBPHUKcKow" target="_blank" rel="noopener noreferrer" title="ฟังบน YouTube">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4Q12 3 20 4Q23 4 23 9V15Q23 20 20 20Q12 21 4 20Q1 20 1 15V9Q1 4 4 4Z" fill="white"/><path d="M10 8L16 12L10 16Z" fill="#b51f40"/></svg>
-<div><b>ไม่บอกเธอ</b><span>Bedroom Audio</span></div>
+<div><b>จดหมายรัก (Sincerely Yours)</b><span>Proo Thunwa</span></div>
 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>
 </a>
 </main>
 <script>
+// Fixed start: 9 December 2026, midnight in Thailand (UTC+7).
+const countdownStart = Date.parse('2026-12-09T00:00:00+07:00');
+const countdownDuration = 30 * 24 * 60 * 60 * 1000;
+const countdownEnd = countdownStart + countdownDuration;
+function countdownParts(now){
+ const remaining = Math.min(countdownDuration,Math.max(0,countdownEnd-now));
+ const hours = Math.ceil(remaining/3600000);
+ return [Math.floor(hours/24),hours%24];
+}
+function updateCountdown(){
+ const now=Date.now();
+ countdownParts(now).forEach((value,i)=>{
+  document.getElementById(['cd-days','cd-hours'][i]).textContent=String(value).padStart(2,'0');
+ });
+ const progress=Math.max(0,Math.min(1,(now-countdownStart)/countdownDuration));
+ document.getElementById('cd-progress').style.width=(progress*100)+'%';
+}
+updateCountdown();
+setInterval(updateCountdown,1000);
+document.addEventListener('visibilitychange',updateCountdown);
+
 const secret=document.querySelector('.secret');
 let pinned=false;
 function reveal(show){secret.setAttribute('aria-expanded',String(show))}
