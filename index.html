@@ -31,6 +31,7 @@ a svg:last-child{margin-left:auto;color:#ded3ff}
 
 :is(a):hover{transform:translateY(-3px);border-color:#fff3dc}
 :focus-visible{outline:3px solid #ffe792;outline-offset:5px}
+main:focus{outline:none}
 a:active{transform:translateY(2px)}
 @media(max-width:380px){a{padding:12px;gap:12px}}
 @media(max-height:630px){nav{margin-top:18px}body{padding-bottom:32px}}
@@ -95,7 +96,8 @@ html.entry-pending.entry-exiting #scene{animation:entry-scene-sharp .8s ease-out
 .bgm-entry.is-exiting button span{animation:entry-text-out .32s ease-out both}
 .bgm-entry.is-exiting button{cursor:default;pointer-events:none}
 .bgm-entry button:hover{color:#e7d5ff}
-.bgm-entry button:focus-visible{outline:2px solid #c6a2ff;outline-offset:-8px}
+.bgm-entry button:focus-visible{outline:none}
+.bgm-entry button:focus-visible span{outline:2px solid #c6a2ff;outline-offset:6px;border-radius:4px}
 @keyframes entry-text-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @keyframes entry-text-out{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-6px)}}
 @keyframes entry-veil-out{from{opacity:1}to{opacity:0}}
