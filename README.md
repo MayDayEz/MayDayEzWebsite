@@ -1,33 +1,29 @@
-# MayDayEzWebsite
+# MayDayEz Bio
 
-Static personal website using HTML, CSS and native JavaScript ES modules on GitHub Pages. No npm install or build step.
+Static personal bio website using HTML, CSS and native JavaScript ES modules on GitHub Pages. No npm install or build step.
 
 ## Open locally
 
-Open the repository folder in VS Code and use Live Server, or run `python -m http.server 8000` and open http://localhost:8000/. Do not open index.html via file://; ES modules and favorites.json require HTTP.
+Open the repository folder in VS Code and use Live Server, or run `python -m http.server 8000` and open http://localhost:8000/. ES modules require HTTP.
 
 ## Structure
 
 - `index.html`: markup and stylesheet/module entry points.
-- `css/`: base, profile, music, effects and favorites styles (load order matters).
+- `css/`: base, profile, effects and appearance styles.
 - `js/main.js`: initialization order.
-- `js/config.js`: main BGM, Discord ID, public Supabase endpoint/key, idle timeout.
+- `js/config.js`: optional profile quote, Discord ID, public Supabase endpoint/key, idle timeout.
 - `js/theme.js`, `js/landscape.js`, `js/ambient.js`, `js/performance.js`: sky palette, scene, particles and render budget.
-- `js/music.js`, `js/visualizer.js`, `js/favorites.js`: BGM/crossfade, spectrum and Favorite Songs carousel.
+- `js/entry.js`: standalone entrance transition and local returning-visitor greeting.
 - `js/discord.js`, `js/visitors.js`, `js/interactions.js`: presence, counter and interactions.
-- `music/favorites.json` and MP3 files: song metadata and clips.
 
-Edit main BGM in js/config.js and favorites in music/favorites.json. Keep filenames consistent. BGM loops independently; favorites use Play/Stop.
+## Optional quote
+
+Set `PROFILE_QUOTE` in `js/config.js` to a text string to show the centered, unboxed quote below the profile status. Leave it empty to hide the element without reserving space. The website no longer contains music players or audio files in the current branch.
 
 ## External services
 
 Lanyard supplies Discord presence. Supabase uses its existing public endpoint and publishable key. Database policies are not included. Local HTTP testing can register a visitor in the live counter. Never add private credentials or service-role keys to this public repository.
 
-Original pre-refactor commit: 7f83c219f2ae48618297334aefe8fb8f51629979
-
 ## Scene brightness
 
-Auto adjusts background shading and effect intensity from the local hour and the sky palette's relative luminance. Light preserves the original scene; Dark reduces brightness regardless of time. The sky, clock and time-of-day effects still follow local time. The selected mode is stored only in localStorage; no sensor, location permission, new external service or database field is required.
-
-
-Favorite Songs opens automatically once, one second after the entry overlay finishes. Manual opening or closing cancels the pending automatic opening. Hidden tabs defer opening until visible. Opening the collection never starts a favorite clip; narrow screens retain the existing modal layout.
+Auto adjusts background shading from the local hour and sky palette's relative luminance. Light preserves the original scene; Dark reduces brightness regardless of time. The selected mode is stored only in localStorage.

@@ -4,18 +4,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MayDayEz • Twitch & Discord</title>
 
-<link rel="stylesheet" href="./css/base.css?v=20261216-2">
+<link rel="stylesheet" href="./css/base.css?v=20261216-4">
 <link rel="stylesheet" href="./css/profile.css">
-<link rel="stylesheet" href="./css/music.css">
-<link rel="stylesheet" href="./css/effects.css">
-<link rel="stylesheet" href="./css/favorites.css?v=20261216-3">
-<link rel="stylesheet" href="./css/appearance.css">
+<link rel="stylesheet" href="./css/effects.css?v=20261216-4">
+<link rel="stylesheet" href="./css/appearance.css?v=20261216-4">
 <canvas id="scene" aria-hidden="true"></canvas>
-<div id="audio-glow" aria-hidden="true"></div>
 <canvas id="ambient" aria-hidden="true"></canvas>
-<canvas id="bgm-visualizer" aria-hidden="true" width="1" height="1" hidden></canvas>
 <div id="scene-shade" aria-hidden="true"></div>
-<div id="screen-edge-glow" aria-hidden="true"></div>
 
 
 <main inert tabindex="-1">
@@ -25,29 +20,7 @@
 </div>
 <h1>MayDayEz</h1>
 <div class="profile-status" id="discord-status" data-status="unknown" role="status" lang="en">Connecting…</div>
-<button class="secret" type="button" lang="en" aria-label="Reveal quote" aria-expanded="false" aria-controls="quote">
- <span class="hint"><span class="hint-title"><span aria-hidden="true">✦ </span>something unsaid<span aria-hidden="true"> ✦</span></span></span>
- <span class="quote" id="quote"><span>Caught between wanting you to know</span> <span>and hoping you never find out.</span></span>
-</button>
-<div class="bgm-anchor">
-<section class="bgm-player" lang="en" aria-label="Background music player">
- <div class="bgm-top">
-  <span class="bgm-note" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3h3m12 1a3 3 0 1 1-3-3h3M9 9l12-2"/></svg></span>
-  <div class="bgm-info"><a class="bgm-title" id="bgm-title" href="https://www.youtube.com/watch?v=ANtnNFFmOII" target="_blank" rel="noopener noreferrer" title="Open on YouTube" lang="th">ก่อนบอกไป</a><div class="bgm-subtitle" id="bgm-artist">Cigarettes Summer George</div></div>
-  <div class="bgm-buttons">
-   <button class="bgm-button bgm-play" id="bgm-play" type="button" data-playing="false" aria-label="Play" title="Play"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 12 7-12 7z" fill="currentColor" stroke="none"/></svg><svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14" stroke-width="3"/></svg></button>
-   <div class="bgm-volume-control" id="bgm-volume-control">
-   <button class="bgm-button bgm-mute" id="bgm-mute" type="button" aria-pressed="false" aria-label="Mute" title="Mute"><svg class="volume-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm12 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><svg class="muted-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm13 0 5 6m0-6-5 6"/></svg></button>
-    <div class="bgm-volume-panel"><div class="bgm-volume-row"><input id="bgm-volume" class="bgm-seek" type="range" min="0" max="100" step="1" value="5" aria-label="Volume"><output id="bgm-volume-value" for="bgm-volume">5%</output></div></div>
-   </div>
-  </div>
- </div>
- <div class="bgm-timeline"><span id="bgm-current">0:00</span><input id="bgm-seek" class="bgm-seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Music position" disabled><span id="bgm-duration">--:--</span></div>
- <p class="bgm-message" id="bgm-message" role="status"></p>
- <audio id="bgm-audio" preload="auto" loop></audio>
-</section>
-<button class="favorite-open" id="favorite-open" type="button" aria-haspopup="dialog" aria-controls="favorite-dialog" aria-expanded="false" lang="en" aria-label="Favorite Songs" title="Favorite Songs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3h3m12 1a3 3 0 1 1-3-3h3"/></svg></button>
-</div>
+<p class="profile-quote" id="profile-quote" lang="en" hidden></p>
 <nav aria-label="ช่องทางติดตาม">
 <a href="https://www.twitch.tv/maydayez" target="_blank" rel="noopener noreferrer">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg>
@@ -71,27 +44,11 @@
  </div>
 </div>
 
-<dialog id="favorite-dialog" aria-label="Favorite Songs" lang="en">
- <div class="favorite-deck" id="favorite-deck" data-has-songs="false">
-  <div class="favorite-scroll" id="favorite-scroll">
-   <div class="favorite-list" id="favorite-list"></div>
-   <button class="favorite-flow-edge" id="favorite-flow-prev" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5"/></svg><span></span></button>
-   <button class="favorite-flow-edge" id="favorite-flow-next" type="button" hidden><span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
-  </div>
-  <div class="favorite-snap-controls" id="favorite-snap-controls" hidden>
-   <button id="favorite-snap-prev" type="button" aria-label="Previous song" title="Previous song"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5"/></svg></button>
-   <span class="favorite-snap-range" id="favorite-snap-range">01 / 03</span>
-   <button id="favorite-snap-next" type="button" aria-label="Next song" title="Next song"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
-  </div>
- </div>
- <p class="favorite-status" id="favorite-status" role="status"></p>
- <button class="favorite-close" id="favorite-close" type="button" aria-label="Close Favorite Songs" title="Close Favorite Songs">×</button>
-</dialog>
 <div id="exit-veil" aria-hidden="true"></div>
-<div id="bgm-entry" class="bgm-entry" lang="en" role="dialog" aria-modal="true" aria-label="Enter website">
- <button id="bgm-enter" type="button" aria-label="Click to enter and play music"><span><small id="entry-welcome" class="entry-welcome" hidden>Welcome back.</small>click to enter...</span></button>
+<div id="site-entry" class="site-entry" lang="en" role="dialog" aria-modal="true" aria-label="Enter website">
+ <button id="site-enter" type="button" aria-label="Click to enter"><span><small id="entry-welcome" class="entry-welcome" hidden>Welcome back.</small>click to enter...</span></button>
 </div>
-<script type="module" src="./js/main.js?v=20261216-3"></script>
+<script type="module" src="./js/main.js?v=20261216-4"></script>
 
 
 

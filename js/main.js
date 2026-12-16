@@ -1,17 +1,17 @@
-import { initAppearance } from './appearance.js';
+import { initAppearance } from './appearance.js?v=20261216-4';
 import { initLandscape } from './landscape.js';
 import { initDiscord } from './discord.js';
-import { initMusic } from './music.js?v=20261216-3';
 import { initVisitors } from './visitors.js';
 import { initAmbient } from './ambient.js';
-import { initSecret, initTilt, initIdle, initClockAndNavigation } from './interactions.js';
+import { initEntry } from './entry.js?v=20261216-4';
+import { initQuote, initTilt, initIdle, initClockAndNavigation } from './interactions.js?v=20261216-4';
 
-// Keep the original initialization order; returning-visitor detection runs before registration.
-initSecret();
+// Read the returning-visitor flag before registration.
+initEntry();
+initQuote();
 initAppearance();
 initLandscape();
 initDiscord();
-initMusic();
 initVisitors();
 initTilt();
 initAmbient();

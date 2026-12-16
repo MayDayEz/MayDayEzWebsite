@@ -1,16 +1,10 @@
-import { IDLE_DELAY_MS } from './config.js';
+import { IDLE_DELAY_MS, PROFILE_QUOTE } from './config.js?v=20261216-4';
 
-export function initSecret(){
-const secret=document.querySelector('.secret');
-let pinned=false;
-function reveal(show){secret.setAttribute('aria-expanded',String(show))}
-secret.onpointerenter=e=>{if(e.pointerType==='mouse')reveal(true)};
-secret.onpointerleave=()=>reveal(pinned);
-secret.onclick=()=>{pinned=!pinned;reveal(pinned)};
-secret.onblur=()=>{pinned=false;reveal(false)};
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){pinned=false;reveal(false)}
-});
+export function initQuote(){
+ const quote=document.getElementById('profile-quote');
+ if(!quote)return;
+ const text=typeof PROFILE_QUOTE==='string'?PROFILE_QUOTE.trim():'';
+ quote.textContent=text;quote.hidden=!text;
 }
 
 export function initTilt(){
@@ -26,7 +20,7 @@ export function initTilt(){
    for(const key of ['--tilt-x','--tilt-y','--light-x','--light-y'])card.style.removeProperty(key);
   }
   card.addEventListener('pointermove',e=>{
-   if(!motion.matches||!mouse.matches||e.pointerType!=='mouse'||e.target.closest('.bgm-volume-control, input, .bgm-button')){reset();return;}
+   if(!motion.matches||!mouse.matches||e.pointerType!=='mouse'||e.target.closest('input,button')){reset();return;}
    x=e.clientX;y=e.clientY;
    if(!frame)frame=requestAnimationFrame(()=>{
     frame=0;
@@ -42,9 +36,7 @@ export function initTilt(){
   motion.addEventListener('change',reset);mouse.addEventListener('change',reset);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
  }
- for(const card of document.querySelectorAll('.bgm-player,nav a'))bindTilt(card);
- const favoriteCards=document.getElementById('favorite-list');
- if(favoriteCards)new MutationObserver(()=>{for(const card of favoriteCards.querySelectorAll('.bgm-player'))bindTilt(card);}).observe(favoriteCards,{childList:true});
+ for(const card of document.querySelectorAll('nav a'))bindTilt(card);
 }
 
 export function initIdle(){
@@ -54,7 +46,7 @@ export function initIdle(){
  const idleDelay=IDLE_DELAY_MS;
  let timer=0,lastActivity=performance.now();
  function clearIdleTimer(){if(timer)clearTimeout(timer);timer=0;}
- function eligible(){return !document.hidden&&!root.classList.contains('entry-pending')&&!document.getElementById('favorite-dialog')?.matches(':modal');}
+ function eligible(){return !document.hidden&&!root.classList.contains('entry-pending');}
  function checkIdle(){
   timer=0;
   if(!eligible())return;
@@ -62,7 +54,7 @@ export function initIdle(){
   if(remaining>0){timer=setTimeout(checkIdle,remaining);return;}
   const active=document.activeElement;
   // Never hide a control while a keyboard user is focused on it.
-  if((active&&active!==profile&&(profile.contains(active)||document.getElementById('favorite-dialog')?.contains(active)||document.getElementById('appearance-control')?.contains(active))&&active.matches(':focus-visible'))||document.querySelector('#favorite-dialog[open]:hover')){
+  if((active&&active!==profile&&(profile.contains(active)||document.getElementById('appearance-control')?.contains(active))&&active.matches(':focus-visible'))){
    lastActivity=performance.now();timer=setTimeout(checkIdle,idleDelay);return;
   }
   profile.classList.add('is-idle');

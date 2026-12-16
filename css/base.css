@@ -4,16 +4,9 @@ body{margin:0;min-height:100vh;min-height:100svh;background:linear-gradient(#121
 #scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated}
 main{text-align:center;width:min(100%,408px);min-width:0;margin-inline:auto;filter:drop-shadow(0 8px 22px #180d4544)}
 h1{font:1000 clamp(44px,11.5vw,68px)/1.1 'Arial Black',Arial,sans-serif;letter-spacing:0;margin:5px 0 14px;text-shadow:0 5px #311a56,0 6px 16px #29184980}
-.secret{display:grid;place-items:center;width:100%;margin:16px auto;padding:2px 0;border:0;border-radius:14px;background:transparent;color:inherit;cursor:pointer;text-shadow:0 1px 3px #100d25,0 1px 6px #100d25}
-.secret>span{grid-area:1/1}
-.hint{display:grid;justify-items:center;gap:3px;max-width:100%;padding:5px 8px;color:#fff8ec;text-shadow:0 1px 4px #100d25,0 0 8px #100d25}
-.hint-title{font:italic 600 17px/1.35 Georgia,serif;letter-spacing:.35px}
-.hint-action{font:600 10px/1.4 Segoe UI,Tahoma,sans-serif;letter-spacing:.6px;color:#e7d5ff}
-.quote{font:italic 16px/1.5 Georgia,serif;text-wrap:balance;padding:5px 8px}
-.quote span{display:inline-block;max-width:100%;overflow-wrap:anywhere}
-.secret:focus-visible .hint-title{text-decoration:underline;text-underline-offset:4px}
-.secret[aria-expanded=false] .quote,.secret[aria-expanded=true] .hint{visibility:hidden;opacity:0}
-@media(prefers-reduced-motion:no-preference){.secret>span{transition:opacity .2s}.secret[aria-expanded=false] .hint-title{animation:secret-text-glow 4s ease-in-out 3}@keyframes secret-text-glow{0%,100%{text-shadow:0 1px 4px #100d25,0 0 7px #c6a2ff60}50%{text-shadow:0 1px 4px #100d25,0 0 13px #c6a2ffb0}}}
+/* Reusable, unboxed quote. An empty quote does not reserve space. */
+.profile-quote{margin:16px auto;padding:5px 8px;color:#fff8ec;font:italic 16px/1.5 Georgia,serif;text-align:center;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px 3px #100d25,0 1px 6px #100d25}
+.profile-quote[hidden]{display:none!important}
 nav{margin-top:28px}
 
 a{color:inherit;background:#191432f5;border:2px solid #ffffff50;box-shadow:0 5px #100d25;transition:transform .16s,border-color .16s;cursor:pointer}
@@ -29,7 +22,6 @@ a svg:last-child{margin-left:auto;color:#ded3ff}
 :is(a):hover{transform:translateY(-3px);border-color:#fff3dc}
 :focus:not(:focus-visible){outline:none}
 :focus-visible{outline:2px solid #c6a2ff;outline-offset:2px}
-.bgm-title:focus-visible{border-radius:4px}
 main:focus{outline:none}
 a:active{transform:translateY(2px)}
 @media(max-width:380px){a{padding:12px;gap:12px}}
