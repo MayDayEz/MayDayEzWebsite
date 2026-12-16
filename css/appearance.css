@@ -11,5 +11,5 @@
 .appearance-options button:hover{color:#fff8ec;background:#35254e}
 html.entry-pending .appearance-control{visibility:hidden;opacity:0;pointer-events:none}
 html:has(main.is-idle) .appearance-control{opacity:.08;pointer-events:none}
-@media(max-width:560px){.appearance-control{position:relative;inset:auto;justify-items:center;margin:16px auto 0;z-index:auto}}
+@media(max-width:560px){.appearance-control{position:relative;inset:auto;justify-items:center;justify-self:center;margin:16px auto 0;z-index:auto}}
 @media(prefers-reduced-motion:reduce){#scene-shade,.appearance-control{transition:none}}
