@@ -29,3 +29,5 @@ Original pre-refactor commit: 7f83c219f2ae48618297334aefe8fb8f51629979
 
 Auto adjusts background shading and effect intensity from the local hour and the sky palette's relative luminance. Light preserves the original scene; Dark reduces brightness regardless of time. The sky, clock and time-of-day effects still follow local time. The selected mode is stored only in localStorage; no sensor, location permission, new external service or database field is required.
 
+
+Favorite Songs opens automatically once, three seconds after the entry overlay finishes. Manual opening or closing cancels the pending automatic opening. Hidden tabs defer opening until visible. Opening the collection never starts a favorite clip; narrow screens retain the existing modal layout.

@@ -249,9 +249,14 @@ export function initFavorites(state){
  function syncFavoriteToggle(){
   favoriteToggle.setAttribute('aria-expanded',String(favoriteDialog.open));
  }
- function openFavorites(){
+ function openFavorites(automatic=false){
   if(favoriteDialog.open||root.classList.contains('entry-pending'))return;
-  if(favoriteWide.matches)favoriteDialog.show();else favoriteDialog.showModal();
+  const priorFocus=document.activeElement;
+  if(favoriteWide.matches){
+   favoriteDialog.show();
+   // An automatically opened side panel should not steal keyboard focus.
+   if(automatic&&priorFocus instanceof HTMLElement&&priorFocus.isConnected)priorFocus.focus({preventScroll:true});
+  }else favoriteDialog.showModal();
   setDeckExpanded(true);syncFavoriteToggle();positionFavoriteCards();void loadFavorites();
  }
  function closeFavorites(){
@@ -267,7 +272,23 @@ export function initFavorites(state){
    stopPreview();favoriteDialog.close();openFavorites();
   }else queueFavoritePosition();
  }
- favoriteToggle.addEventListener('click',()=>{if(favoriteDialog.open)closeFavorites();else openFavorites();});
+ // One automatic opening per page entry. Manual interaction takes priority.
+ let autoOpenTimer=0,autoOpenPending=false,autoOpenScheduled=false;
+ function cancelAutoOpen(){
+  clearTimeout(autoOpenTimer);autoOpenTimer=0;autoOpenPending=false;
+ }
+ function tryAutoOpen(){
+  if(!autoOpenPending||document.hidden)return;
+  autoOpenPending=false;
+  if(!favoriteDialog.open&&!root.classList.contains('entry-pending'))openFavorites(true);
+ }
+ function scheduleAutoOpen(){
+  if(autoOpenScheduled)return;
+  autoOpenScheduled=true;
+  autoOpenTimer=setTimeout(()=>{autoOpenTimer=0;autoOpenPending=true;tryAutoOpen();},3000);
+ }
+ document.addEventListener('visibilitychange',tryAutoOpen);
+ favoriteToggle.addEventListener('click',()=>{cancelAutoOpen();if(favoriteDialog.open)closeFavorites();else openFavorites();});
  el('favorite-close').addEventListener('click',closeFavorites);
  favoriteDialog.addEventListener('click',event=>{if(favoriteDialog.matches(':modal')&&event.target===favoriteDialog){const r=favoriteDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeFavorites();}});
  favoriteDialog.addEventListener('close',()=>{if(favoriteDialog.open)return;setDeckExpanded(false);if(previewRow||previewSession)stopPreview();syncFavoriteToggle();favoriteToggle.focus({preventScroll:true});});
@@ -276,10 +297,11 @@ export function initFavorites(state){
  onActive('volumechange',updateFavoriteVolume);
  favoriteWide.addEventListener('change',syncFavoriteLayout);
  refreshDeckHint();syncFavoriteToggle();
- window.addEventListener('pagehide',()=>{if(previewRow||previewSession)stopPreview(false);});
+ window.addEventListener('pagehide',()=>{cancelAutoOpen();if(previewRow||previewSession)stopPreview(false);});
 
 
  return {
+  scheduleAutoOpen,
   get active(){return previewSession;},
   stopForMain(){stopPreview(false);previewSession=false;resumeBGM=false;},
   updateVolume:updateFavoriteVolume

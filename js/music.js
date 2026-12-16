@@ -27,6 +27,7 @@ export function initMusic(){
    entry.classList.remove('is-exiting');
    profile.inert=false;
    profile.focus({preventScroll:true});
+   favorites?.scheduleAutoOpen();
   };
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
   root.classList.add('entry-exiting');
