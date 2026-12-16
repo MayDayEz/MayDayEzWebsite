@@ -1,11 +1,11 @@
 /* Depth and physical lift on the four main cards. */
-.bgm-player,.countdown,nav a{position:relative;transition:transform .22s cubic-bezier(.2,.75,.25,1),box-shadow .22s ease,border-color .22s ease;transform-origin:center;box-shadow:0 5px #100d25,0 9px 16px #100d2540}
+.bgm-player,nav a{position:relative;transition:transform .22s cubic-bezier(.2,.75,.25,1),box-shadow .22s ease,border-color .22s ease;transform-origin:center;box-shadow:0 5px #100d25,0 9px 16px #100d2540}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- .bgm-player:hover,.countdown:hover,nav a:hover{z-index:2;transform:perspective(850px) translateY(-6px) rotateX(3deg) scale(1.025);border-color:#e7d5ff;box-shadow:0 10px #100d25,0 19px 27px #100d2580,inset 0 1px 0 #ffffff44}
+ .bgm-player:hover,nav a:hover{z-index:2;transform:perspective(850px) translateY(-6px) rotateX(3deg) scale(1.025);border-color:#e7d5ff;box-shadow:0 10px #100d25,0 19px 27px #100d2580,inset 0 1px 0 #ffffff44}
  .bgm-player:focus-within{z-index:3}
- .countdown:active,nav a:active,.bgm-player:active:not(:has(button:active,input:active,a:active)){transform:perspective(850px) translateY(2px) scale(.99);box-shadow:0 2px #100d25,0 4px 8px #100d2544}
+ nav a:active,.bgm-player:active:not(:has(button:active,input:active,a:active)){transform:perspective(850px) translateY(2px) scale(.99);box-shadow:0 2px #100d25,0 4px 8px #100d2544}
 }
-@media(prefers-reduced-motion:reduce){.bgm-player,.countdown,nav a,.bgm-volume-panel{transition:none}.bgm-player:hover,.countdown:hover,nav a:hover,nav a:active{transform:none}.bgm-volume-panel{transform:none}}
+@media(prefers-reduced-motion:reduce){.bgm-player,nav a,.bgm-volume-panel{transition:none}.bgm-player:hover,nav a:hover,nav a:active{transform:none}.bgm-volume-panel{transform:none}}
 
 @media(max-width:380px){.bgm-player{padding:12px}.bgm-top{gap:7px}.bgm-note{width:30px;height:30px}.bgm-buttons{gap:2px}}
 
@@ -45,29 +45,18 @@ html.entry-pending.entry-exiting #ambient{animation:entry-scene-sharp .8s ease-o
 html.entry-pending #bgm-visualizer{opacity:0}
 @media(prefers-reduced-motion:reduce){#bgm-visualizer{display:none!important}}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- .bgm-player:hover,.countdown:hover,nav a:hover{
+ .bgm-player:hover,nav a:hover{
   transform:perspective(850px) translateY(-6px) rotateX(var(--tilt-x,3deg)) rotateY(var(--tilt-y,0deg)) scale(1.025);
   background-image:radial-gradient(ellipse at var(--light-x,50%) var(--light-y,20%),#e7d5ff29,transparent 68%);
  }
  .bgm-player:focus-within{z-index:3}
- .countdown:active,nav a:active,.bgm-player:active:not(:has(button:active,input:active,a:active)){transform:perspective(850px) translateY(2px) scale(.99)}
+ nav a:active,.bgm-player:active:not(:has(button:active,input:active,a:active)){transform:perspective(850px) translateY(2px) scale(.99)}
 }
 @media(prefers-reduced-motion:reduce){#ambient{display:none}html.entry-pending.entry-exiting #ambient{animation:none}}
 
-/* Layered scenery, soft music-driven light and the deadline finale. */
+/* Layered scenery, soft music-driven light. */
 #audio-glow{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 74%,#ffd2aa65 0%,#eaa5ff3a 32%,transparent 70%);transition:opacity .16s linear}
 html.entry-pending #audio-glow{visibility:hidden}
-.countdown-finale{margin:10px 0 0;font:italic 15px/1.4 Georgia,serif;color:#ffe6bf}
-.countdown-finale[hidden]{display:none!important}
-.countdown.is-complete{border-color:#e7d5ffb0}
-.countdown.is-complete .countdown-fill{background:linear-gradient(90deg,#c6a2ff,#ffe6bf)}
-.countdown.is-complete::after{content:"";position:absolute;inset:-2px;border:2px solid #ffe6bf;border-radius:inherit;opacity:0;pointer-events:none}
-@media(prefers-reduced-motion:no-preference){
- html:not(.entry-pending) .countdown.is-complete::after{animation:deadline-halo 2.4s ease-out both}
- html:not(.entry-pending) .countdown.is-complete .countdown-finale{animation:deadline-message .9s ease-out both}
-}
-@keyframes deadline-halo{0%{opacity:0;transform:scale(1)}20%{opacity:.8}100%{opacity:0;transform:scale(1.07)}}
-@keyframes deadline-message{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#audio-glow{display:none;transition:none}}
 
 /* Idle viewing mode: leave the landscape and music running. */
@@ -81,7 +70,7 @@ html:not(.entry-pending) main.is-idle{opacity:.08;pointer-events:none}
  a,button:not(:disabled),.secret,.bgm-entry button:not(:disabled){cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23211638%22%20d%3D%22M8%201H12V8H14V6H17V8H20V10H22V17H20V22H8V19H6V16H4V12H7V14H8Z%22%2F%3E%3Cpath%20fill%3D%22%23fff2d9%22%20d%3D%22M9%203H11V12H13V9H16V11H19V12H20V17H18V20H10V18H8V15H6V13H7V16H9Z%22%2F%3E%3Cpath%20fill%3D%22%23c6a2ff%22%20d%3D%22M10%2017H18V20H10Z%22%2F%3E%3C%2Fsvg%3E") 9 2,pointer}
 }
 @media(prefers-reduced-motion:no-preference){
- .bgm-player::before,.countdown::before,nav a::before{
+ .bgm-player::before,nav a::before{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   box-shadow:inset 0 0 0 1px #e6c6ff,0 0 15px 2px #c6a2ff;
   opacity:var(--bass-pulse,0);

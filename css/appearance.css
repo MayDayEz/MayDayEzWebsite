@@ -2,7 +2,7 @@
 :root{--scene-dim:.22;--appearance-glow:.72}
 #scene-shade{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#090b18;opacity:var(--scene-dim);transition:opacity .65s ease}
 #screen-edge-glow{box-shadow:inset 0 0 42px 8px rgb(198 162 255 / var(--appearance-glow)),inset 0 0 12px rgb(255 229 196 / var(--appearance-glow))}
-.bgm-player::before,.countdown::before,nav a::before{opacity:calc(var(--bass-pulse,0) * var(--appearance-glow))}
+.bgm-player::before,nav a::before{opacity:calc(var(--bass-pulse,0) * var(--appearance-glow))}
 .appearance-control{position:fixed;top:16px;right:16px;z-index:30;display:grid;gap:5px;justify-items:end;color:#fff8ec;transition:opacity .35s ease}
 .appearance-label{font:600 10px/1.2 Segoe UI,Tahoma,sans-serif;letter-spacing:.6px;text-shadow:0 1px 4px #100d25}
 .appearance-options{display:flex;gap:2px;padding:3px;background:#191432e8;border:1px solid #ffffff40;border-radius:11px;box-shadow:0 3px 10px #100d254d}

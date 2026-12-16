@@ -9,12 +9,12 @@ Open the repository folder in VS Code and use Live Server, or run `python -m htt
 ## Structure
 
 - `index.html`: markup and stylesheet/module entry points.
-- `css/`: base, countdown, profile, music, effects and favorites styles (load order matters).
+- `css/`: base, profile, music, effects and favorites styles (load order matters).
 - `js/main.js`: initialization order.
-- `js/config.js`: countdown, main BGM, Discord ID, public Supabase endpoint/key, idle timeout.
+- `js/config.js`: main BGM, Discord ID, public Supabase endpoint/key, idle timeout.
 - `js/theme.js`, `js/landscape.js`, `js/ambient.js`, `js/performance.js`: sky palette, scene, particles and render budget.
 - `js/music.js`, `js/visualizer.js`, `js/favorites.js`: BGM/crossfade, spectrum and Favorite Songs carousel.
-- `js/countdown.js`, `js/discord.js`, `js/visitors.js`, `js/interactions.js`: countdown, presence, counter and interactions.
+- `js/discord.js`, `js/visitors.js`, `js/interactions.js`: presence, counter and interactions.
 - `music/favorites.json` and MP3 files: song metadata and clips.
 
 Edit main BGM in js/config.js and favorites in music/favorites.json. Keep filenames consistent. BGM loops independently; favorites use Play/Stop.

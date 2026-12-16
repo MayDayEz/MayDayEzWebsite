@@ -42,7 +42,7 @@ export function initTilt(){
   motion.addEventListener('change',reset);mouse.addEventListener('change',reset);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
  }
- for(const card of document.querySelectorAll('.bgm-player,.countdown,nav a'))bindTilt(card);
+ for(const card of document.querySelectorAll('.bgm-player,nav a'))bindTilt(card);
  const favoriteCards=document.getElementById('favorite-list');
  if(favoriteCards)new MutationObserver(()=>{for(const card of favoriteCards.querySelectorAll('.bgm-player'))bindTilt(card);}).observe(favoriteCards,{childList:true});
 }
