@@ -28,3 +28,7 @@ Original pre-refactor commit: 7f83c219f2ae48618297334aefe8fb8f51629979
 ## Scene brightness
 
 Auto adjusts background shading and effect intensity from the local hour and the sky palette's relative luminance. Light preserves the original scene; Dark reduces brightness regardless of time. The sky, clock and time-of-day effects still follow local time. The selected mode is stored only in localStorage; no sensor, location permission, new external service or database field is required.
+
+## Thoughts
+
+The thought card rotates through the selected text in index.html every eight seconds, with previous/next and pause controls. Rotation pauses during hover, keyboard focus, hidden tabs, idle mode, entry overlay or an open Favorite Songs dialog. Reduced-motion users start with rotation paused. No data is collected by this feature.

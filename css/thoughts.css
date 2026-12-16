@@ -1,0 +1,14 @@
+/* Overlapping text rows reserve space for the longest thought at each viewport width. */
+.thought-card{position:relative;width:100%;margin:18px auto 0;padding:16px 17px 11px;background:linear-gradient(145deg,#302044ed,#191432f2);border:2px solid #c6a2ff70;border-radius:18px;box-shadow:0 5px #100d25,0 9px 16px #100d2540;text-align:center}
+.thought-lines{display:grid;align-items:center;justify-items:stretch;min-height:64px}
+.thought-line{grid-area:1/1;margin:0;padding:3px 0;font:600 clamp(17px,4.7vw,22px)/1.4 Georgia,serif;color:#fff8ec;letter-spacing:-.2px;text-wrap:balance;overflow-wrap:anywhere;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
+.thought-line.is-current{opacity:1;visibility:visible;transition:opacity .45s ease,visibility 0s}
+.thought-controls{display:flex;align-items:center;justify-content:center;gap:9px;margin:10px auto 0}
+.thought-controls button{display:grid;place-items:center;flex:none;width:28px;height:28px;padding:0;border:1px solid #ffffff38;border-radius:8px;background:#ffffff0a;color:#e7d5ff;cursor:pointer}
+.thought-controls button:hover{background:#c6a2ff30;border-color:#c6a2ff90}
+.thought-controls svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.thought-count{min-width:58px;color:#d6cfea;font:600 11px/1.4 Segoe UI,Tahoma,sans-serif;font-variant-numeric:tabular-nums}
+#thought-auto{margin-left:4px}
+#thought-auto[data-playing=true] .thought-play,#thought-auto[data-playing=false] .thought-pause{display:none}
+@media(max-width:380px){.thought-card{padding:13px 12px 9px}.thought-line{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.thought-line,.thought-line.is-current{transition:none}}
