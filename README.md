@@ -31,4 +31,4 @@ Auto adjusts background shading and effect intensity from the local hour and the
 
 ## Thoughts
 
-The thought card rotates through the selected text in index.html every eight seconds, with previous/next and pause controls. Rotation pauses during hover, keyboard focus, hidden tabs, idle mode, entry overlay or an open Favorite Songs dialog. Reduced-motion users start with rotation paused. No data is collected by this feature.
+The thought card rotates through the selected text in index.html every eight seconds, in a vertical card carousel, with cropped neighboring cards, mouse-wheel navigation, previous/next and pause controls. Rotation pauses during hover, keyboard focus, hidden tabs, idle mode, entry overlay or an open Favorite Songs dialog. Reduced-motion users start with rotation paused. No data is collected by this feature.

@@ -50,24 +50,28 @@
 <button class="favorite-open" id="favorite-open" type="button" aria-haspopup="dialog" aria-controls="favorite-dialog" aria-expanded="false" lang="en" aria-label="Favorite Songs" title="Favorite Songs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3h3m12 1a3 3 0 1 1-3-3h3"/></svg><span class="favorite-toggle-label"><span>Fav</span><span>Songs</span></span></button>
 </div>
 <section class="thought-card" id="thought-card" lang="en" aria-label="Thoughts" aria-roledescription="carousel">
+ <div class="thought-viewport" id="thought-viewport">
  <div class="thought-lines" id="thought-lines" aria-live="off">
-  <p class="thought-line is-current" aria-hidden="false">What If I Make the Wrong Choice?</p>
-  <p class="thought-line" aria-hidden="true">What If I Regret It?</p>
-  <p class="thought-line" aria-hidden="true">Afraid to Try, Afraid to Let Go.</p>
-  <p class="thought-line" aria-hidden="true">Lost in What Ifs.</p>
-  <p class="thought-line" aria-hidden="true">What If Doing Nothing Is the Wrong Choice?</p>
-  <p class="thought-line" aria-hidden="true">Afraid of the Answer, Tired of the Uncertainty.</p>
-  <p class="thought-line" aria-hidden="true">I Know What I Want, but I'm Afraid to Find Out.</p>
-  <p class="thought-line" aria-hidden="true">Stuck Between Trying and Letting Go.</p>
-  <p class="thought-line" aria-hidden="true">What If I'm Not Ready for the Answer?</p>
-  <p class="thought-line" aria-hidden="true">Too Afraid to Know, Too Curious to Forget.</p>
-  <p class="thought-line" aria-hidden="true">What If Nothing Changes?</p>
-  <p class="thought-line" aria-hidden="true">Scared to Move Forward, Scared to Stay Here.</p>
+  <p class="thought-line" data-flow="active" style="--thought-distance:0" aria-hidden="false" data-thought="What If I Make the Wrong Choice?"><span>What If I Make the Wrong Choice?</span></p>
+  <p class="thought-line" data-flow="next" style="--thought-distance:1" aria-hidden="true" data-thought="What If I Regret It?"><span>What If I Regret It?</span></p>
+  <p class="thought-line" data-flow="hidden" style="--thought-distance:2" aria-hidden="true" data-thought="Afraid to Try, Afraid to Let Go."><span>Afraid to Try, Afraid to Let Go.</span></p>
+  <p class="thought-line" data-flow="hidden" style="--thought-distance:3" aria-hidden="true" data-thought="Lost in What Ifs."><span>Lost in What Ifs.</span></p>
+  <p class="thought-line" data-flow="hidden" style="--thought-distance:4" aria-hidden="true" data-thought="What If Doing Nothing Is the Wrong Choice?"><span>What If Doing Nothing Is the Wrong Choice?</span></p>
+  <p class="thought-line" data-flow="hidden" style="--thought-distance:5" aria-hidden="true" data-thought="Afraid of the Answer, Tired of the Uncertainty."><span>Afraid of the Answer, Tired of the Uncertainty.</span></p>
+  <p class="thought-line" data-flow="hidden" style="--thought-distance:6" aria-hidden="true" data-thought="I Know What I Want, but I'm Afraid to Find Out."><span>I Know What I Want, but I'm Afraid to Find Out.</span></p>
+  <p class="thought-line" data-flow="hidden" style="--thought-distance:-5" aria-hidden="true" data-thought="Stuck Between Trying and Letting Go."><span>Stuck Between Trying and Letting Go.</span></p>
+  <p class="thought-line" data-flow="hidden" style="--thought-distance:-4" aria-hidden="true" data-thought="What If I'm Not Ready for the Answer?"><span>What If I'm Not Ready for the Answer?</span></p>
+  <p class="thought-line" data-flow="hidden" style="--thought-distance:-3" aria-hidden="true" data-thought="Too Afraid to Know, Too Curious to Forget."><span>Too Afraid to Know, Too Curious to Forget.</span></p>
+  <p class="thought-line" data-flow="hidden" style="--thought-distance:-2" aria-hidden="true" data-thought="What If Nothing Changes?"><span>What If Nothing Changes?</span></p>
+  <p class="thought-line" data-flow="prev" style="--thought-distance:-1" aria-hidden="true" data-thought="Scared to Move Forward, Scared to Stay Here."><span>Scared to Move Forward, Scared to Stay Here.</span></p>
+ </div>
+ <button class="thought-edge thought-edge-prev" id="thought-edge-prev" type="button" tabindex="-1" aria-label="Previous thought"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5"/></svg></button>
+ <button class="thought-edge thought-edge-next" id="thought-edge-next" type="button" tabindex="-1" aria-label="Next thought"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
  </div>
  <div class="thought-controls">
-  <button id="thought-prev" type="button" aria-label="Previous thought" title="Previous thought"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg></button>
+  <button id="thought-prev" type="button" aria-label="Previous thought" title="Previous thought"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5"/></svg></button>
   <span id="thought-count" class="thought-count" aria-label="Thought 1 of 12">01 / 12</span>
-  <button id="thought-next" type="button" aria-label="Next thought" title="Next thought"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+  <button id="thought-next" type="button" aria-label="Next thought" title="Next thought"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
   <button id="thought-auto" type="button" aria-label="Pause automatic rotation" title="Pause automatic rotation" data-playing="true"><svg class="thought-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3v10M10 3v10"/></svg><svg class="thought-play" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 8 5-8 5z" fill="currentColor" stroke="none"/></svg></button>
  </div>
 </section>
