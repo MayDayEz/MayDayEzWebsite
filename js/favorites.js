@@ -272,24 +272,28 @@ export function initFavorites(state){
    stopPreview();favoriteDialog.close();openFavorites();
   }else queueFavoritePosition();
  }
- // One automatic opening per page entry. Manual interaction takes priority.
- let autoOpenTimer=0,autoOpenPending=false,autoOpenScheduled=false;
+ // Wait for the entry overlay to finish, independent of audio playback.
+ // The direct entry callback and observer both feed this idempotent scheduler.
+ const AUTO_OPEN_DELAY_MS=1000;
+ let autoOpenTimer=0,autoOpenPending=false,autoOpenConsumed=false;
  function cancelAutoOpen(){
-  clearTimeout(autoOpenTimer);autoOpenTimer=0;autoOpenPending=false;
+  autoOpenConsumed=true;clearTimeout(autoOpenTimer);autoOpenTimer=0;autoOpenPending=false;
  }
  function tryAutoOpen(){
-  if(!autoOpenPending||document.hidden)return;
-  autoOpenPending=false;
-  if(!favoriteDialog.open&&!root.classList.contains('entry-pending'))openFavorites(true);
+  if(autoOpenConsumed||!autoOpenPending||document.hidden||root.classList.contains('entry-pending'))return;
+  autoOpenConsumed=true;autoOpenPending=false;
+  if(!favoriteDialog.open)openFavorites(true);
  }
  function scheduleAutoOpen(){
-  if(autoOpenScheduled)return;
-  autoOpenScheduled=true;
-  autoOpenTimer=setTimeout(()=>{autoOpenTimer=0;autoOpenPending=true;tryAutoOpen();},3000);
+  if(autoOpenConsumed||autoOpenTimer||autoOpenPending||root.classList.contains('entry-pending'))return;
+  autoOpenTimer=setTimeout(()=>{autoOpenTimer=0;autoOpenPending=true;tryAutoOpen();},AUTO_OPEN_DELAY_MS);
  }
- document.addEventListener('visibilitychange',tryAutoOpen);
+ const entryObserver=new MutationObserver(()=>{scheduleAutoOpen();tryAutoOpen();});
+ entryObserver.observe(root,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',()=>{scheduleAutoOpen();tryAutoOpen();});
+ scheduleAutoOpen();
  favoriteToggle.addEventListener('click',()=>{cancelAutoOpen();if(favoriteDialog.open)closeFavorites();else openFavorites();});
- el('favorite-close').addEventListener('click',closeFavorites);
+ el('favorite-close').addEventListener('click',()=>{cancelAutoOpen();closeFavorites();});
  favoriteDialog.addEventListener('click',event=>{if(favoriteDialog.matches(':modal')&&event.target===favoriteDialog){const r=favoriteDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeFavorites();}});
  favoriteDialog.addEventListener('close',()=>{if(favoriteDialog.open)return;setDeckExpanded(false);if(previewRow||previewSession)stopPreview();syncFavoriteToggle();favoriteToggle.focus({preventScroll:true});});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&favoriteDialog.open&&!event.defaultPrevented){event.preventDefault();closeFavorites();}});
@@ -297,7 +301,7 @@ export function initFavorites(state){
  onActive('volumechange',updateFavoriteVolume);
  favoriteWide.addEventListener('change',syncFavoriteLayout);
  refreshDeckHint();syncFavoriteToggle();
- window.addEventListener('pagehide',()=>{cancelAutoOpen();if(previewRow||previewSession)stopPreview(false);});
+ window.addEventListener('pagehide',()=>{cancelAutoOpen();entryObserver.disconnect();if(previewRow||previewSession)stopPreview(false);});
 
 
  return {
