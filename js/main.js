@@ -1,7 +1,7 @@
 import { initAppearance } from './appearance.js';
 import { initLandscape } from './landscape.js';
 import { initDiscord } from './discord.js';
-import { initMusic } from './music.js?v=20261216-2';
+import { initMusic } from './music.js?v=20261216-3';
 import { initVisitors } from './visitors.js';
 import { initAmbient } from './ambient.js';
 import { initSecret, initTilt, initIdle, initClockAndNavigation } from './interactions.js';

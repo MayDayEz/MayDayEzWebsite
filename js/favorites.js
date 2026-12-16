@@ -57,9 +57,6 @@ export function initFavorites(state){
   if(!deckExpanded||event.target.closest('input,button,a')||!['ArrowUp','ArrowDown'].includes(event.key))return;
   event.preventDefault();moveFlow(event.key==='ArrowUp'?-1:1);
  });
- function refreshDeckHint(){
-  el('favorite-hint').textContent='Scroll to browse · Play a song to listen.';
- }
  function updateDeckCards(){
   favoriteDeck.dataset.hasSongs=String(favoriteRows.length>0);
   updateFlowControls();
@@ -69,7 +66,7 @@ export function initFavorites(state){
   if(!expanded){resetFlow();if(previewRow||previewSession)stopPreview();favoriteDialog.scrollTop=0;}
   deckExpanded=expanded;
   favoriteDeck.classList.toggle('is-expanded',expanded);
-  updateDeckCards();refreshDeckHint();
+  updateDeckCards();
   if(expanded){
    if(matchMedia('(prefers-reduced-motion: reduce)').matches){deckReady=true;}
    else deckTimer=setTimeout(()=>{deckTimer=0;deckReady=deckExpanded&&favoriteDialog.open;},380);
@@ -210,7 +207,7 @@ export function initFavorites(state){
     favoriteStatus.textContent='Loading favorite songs…';
     const response=await fetch('./music/favorites.json',{cache:'no-store'});if(!response.ok)throw Error('Unavailable');
     const list=await response.json();if(!Array.isArray(list))throw Error('Invalid favorites');
-    favoriteList.replaceChildren();favoriteRows=[];updateDeckCards();for(const song of list)makeFavorite(song);favoritesLoaded=true;el('favorite-count').textContent=String(favoriteRows.length).padStart(2,'0')+(favoriteRows.length===1?' song':' songs');
+    favoriteList.replaceChildren();favoriteRows=[];updateDeckCards();for(const song of list)makeFavorite(song);favoritesLoaded=true;
    }
    queueFavoritePosition();
    await Promise.all(favoriteRows.map(checkFavoriteFile));
@@ -242,12 +239,14 @@ export function initFavorites(state){
  function queueFavoritePosition(){if(favoriteDialog.open&&!favoriteLayoutFrame)favoriteLayoutFrame=requestAnimationFrame(positionFavoriteCards);}
  if(typeof ResizeObserver==='function'){
   const observer=new ResizeObserver(queueFavoritePosition);
-  observer.observe(musicAnchor);observer.observe(mainPlayer);observer.observe(favoriteDialog.querySelector('.favorite-header'));observer.observe(favoriteDialog.querySelector('.favorite-subtitle'));
+  observer.observe(musicAnchor);observer.observe(mainPlayer);observer.observe(favoriteDeck);
  }
  window.addEventListener('resize',queueFavoritePosition,{passive:true});
  window.addEventListener('scroll',queueFavoritePosition,{passive:true});
  function syncFavoriteToggle(){
   favoriteToggle.setAttribute('aria-expanded',String(favoriteDialog.open));
+  const label=favoriteDialog.open?'Close Favorite Songs':'Open Favorite Songs';
+  favoriteToggle.setAttribute('aria-label',label);favoriteToggle.title=label;
  }
  function openFavorites(automatic=false){
   if(favoriteDialog.open||root.classList.contains('entry-pending'))return;
@@ -300,7 +299,7 @@ export function initFavorites(state){
  document.addEventListener('pointerdown',event=>{for(const row of favoriteRows)if(!row.control.contains(event.target))delete row.control.dataset.open;});
  onActive('volumechange',updateFavoriteVolume);
  favoriteWide.addEventListener('change',syncFavoriteLayout);
- refreshDeckHint();syncFavoriteToggle();
+ syncFavoriteToggle();
  window.addEventListener('pagehide',()=>{cancelAutoOpen();entryObserver.disconnect();if(previewRow||previewSession)stopPreview(false);});
 
 

@@ -1,6 +1,6 @@
 import { BGM } from './config.js';
 import { createVisualizer } from './visualizer.js';
-import { initFavorites } from './favorites.js?v=20261216-2';
+import { initFavorites } from './favorites.js?v=20261216-3';
 
 export function initMusic(){
  const el=id=>document.getElementById(id);

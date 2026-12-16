@@ -1,20 +1,15 @@
 /* Favorite songs share the actual BGM player component and all of its styling. */
-.favorite-open{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:11px auto 0;padding:7px 13px;background:#19143290;border:1px solid #ffffff40;border-radius:10px;color:#fff8ec;font:600 12px/1.4 Segoe UI,Tahoma,sans-serif;cursor:pointer}
+.favorite-open{display:inline-flex;align-items:center;justify-content:center;margin:11px auto 0;padding:8px;min-width:38px;min-height:38px;background:#19143290;border:1px solid #ffffff40;border-radius:10px;color:#fff8ec;font:600 12px/1.4 Segoe UI,Tahoma,sans-serif;cursor:pointer}
 .favorite-open:hover{background:#35254e;border-color:#e7d5ff}
-.favorite-open svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+.favorite-open svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
 #favorite-dialog{position:fixed;inset:0;margin:auto;width:min(calc(var(--favorite-card-width,408px) + 34px),calc(100vw - 6px));max-height:calc(100vh - 32px);max-height:calc(100svh - 32px);padding:16px;background:#191432f2;color:#fff8ec;border:1px solid #c6a2ff66;border-radius:18px;box-shadow:0 6px #100d25,0 18px 50px #100d2570;overflow:auto;scrollbar-width:none;text-align:left}
 #favorite-dialog::-webkit-scrollbar{display:none}
 #favorite-dialog::backdrop{background:#100d2599;backdrop-filter:blur(5px)}
 #favorite-dialog[open]{animation:fav-enter .22s ease-out}
 @keyframes fav-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.favorite-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.favorite-heading{display:flex;align-items:center;gap:10px;min-width:0}
-.favorite-heading-icon{width:34px;height:34px;flex:none;display:grid;place-items:center;background:#c6a2ff20;border:1px solid #c6a2ff40;border-radius:10px;color:#e7d5ff}
-.favorite-heading-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.favorite-header h2{margin:0;font-size:18px;line-height:1.3;letter-spacing:-.3px}
-.favorite-count{display:block;margin-top:2px;font-size:10px;color:#c8bbdf;letter-spacing:1px;text-transform:uppercase}
-.favorite-close{display:grid;place-items:center;padding:0;flex:none;border:1px solid #ffffff45;border-radius:9px;background:#ffffff10;color:inherit;width:32px;height:32px;font-size:21px;line-height:1;cursor:pointer}
-.favorite-subtitle{color:#d6cfea;font-size:11px;line-height:1.5;margin:10px 0 13px}
+.favorite-close{display:none;place-items:center;margin:8px auto 0;padding:0;flex:none;border:1px solid #ffffff45;border-radius:9px;background:#ffffff10;color:inherit;width:36px;height:36px;font-size:23px;line-height:1;cursor:pointer}
+#favorite-dialog:modal .favorite-close{display:grid}
+.favorite-close:hover{background:#35254e;border-color:#c6a2ff}
 .favorite-list{display:grid;gap:17px;padding-bottom:7px}
 .favorite-list .bgm-player{width:100%;margin:0;min-height:var(--favorite-card-height,0px)}
 .bgm-note{overflow:hidden;position:relative}
@@ -36,16 +31,13 @@
 /* The toggle belongs beside the main music card, not below the profile links. */
 .bgm-anchor{position:relative;margin:17px auto 0;display:flow-root}
 .bgm-anchor>.bgm-player{margin:0}
-.favorite-toggle-label{display:inline-flex;gap:3px}
 @media(min-width:560px){
  .bgm-anchor>.favorite-open{position:absolute;right:calc(100% + 10px);top:0;bottom:0;width:42px;margin:0;padding:6px 3px;flex-direction:column;gap:6px;background:#191432cf;border:2px solid #ffffff50;border-radius:12px;box-shadow:0 5px #100d25,0 9px 16px #100d2540;font-size:10px;line-height:1.2}
  .bgm-anchor>.favorite-open:hover,.bgm-anchor>.favorite-open[aria-expanded=true]{background:#35254e;border-color:#c6a2ff}
- .favorite-toggle-label{flex-direction:column;gap:1px}
- .bgm-anchor>.favorite-open svg{width:19px;height:19px;color:#c6a2ff}
+ .bgm-anchor>.favorite-open svg{width:23px;height:23px;color:#c6a2ff}
 }
 
 /* Trial 03: vertical Card Carousel. Full-sized center card, cropped neighbors, no overlap. */
-.favorite-header-actions{display:flex;align-items:center;gap:7px;flex:none}
 .favorite-deck{position:relative;--stack-card-height:var(--favorite-card-height,98px);--flow-peek:52px;--carousel-gap:14px;--carousel-slot:calc(var(--flow-peek) + var(--carousel-gap))}
 .favorite-deck .favorite-list{position:relative;display:block;width:100%;padding:0;height:0}
 .favorite-deck .favorite-card{position:absolute;left:0;width:100%;margin:0}
