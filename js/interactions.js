@@ -62,7 +62,7 @@ export function initIdle(){
   if(remaining>0){timer=setTimeout(checkIdle,remaining);return;}
   const active=document.activeElement;
   // Never hide a control while a keyboard user is focused on it.
-  if((active&&active!==profile&&(profile.contains(active)||document.getElementById('favorite-dialog')?.contains(active))&&active.matches(':focus-visible'))||document.querySelector('#favorite-dialog[open]:hover')){
+  if((active&&active!==profile&&(profile.contains(active)||document.getElementById('favorite-dialog')?.contains(active)||document.getElementById('appearance-control')?.contains(active))&&active.matches(':focus-visible'))||document.querySelector('#favorite-dialog[open]:hover')){
    lastActivity=performance.now();timer=setTimeout(checkIdle,idleDelay);return;
   }
   profile.classList.add('is-idle');

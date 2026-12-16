@@ -24,3 +24,7 @@ Edit main BGM in js/config.js and favorites in music/favorites.json. Keep filena
 Lanyard supplies Discord presence. Supabase uses its existing public endpoint and publishable key. Database policies are not included. Local HTTP testing can register a visitor in the live counter. Never add private credentials or service-role keys to this public repository.
 
 Original pre-refactor commit: 7f83c219f2ae48618297334aefe8fb8f51629979
+
+## Scene brightness
+
+Auto adjusts background shading and effect intensity from the local hour and the sky palette's relative luminance. Light preserves the original scene; Dark reduces brightness regardless of time. The sky, clock and time-of-day effects still follow local time. The selected mode is stored only in localStorage; no sensor, location permission, new external service or database field is required.
