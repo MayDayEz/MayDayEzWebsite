@@ -3,7 +3,7 @@ import { initLandscape } from './landscape.js';
 import { initDiscord } from './discord.js';
 import { initVisitors } from './visitors.js';
 import { initAmbient } from './ambient.js';
-import { initEntry } from './entry.js?v=20261217-1';
+import { initEntry } from './entry.js?v=20261217-2';
 import { initQuote, initTilt, initIdle, initClockAndNavigation } from './interactions.js?v=20261216-4';
 
 // Read the returning-visitor flag before registration.

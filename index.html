@@ -4,8 +4,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MayDayEz • Twitch & Discord</title>
 
-<link rel="stylesheet" href="./css/base.css?v=20261217-1">
+<link rel="stylesheet" href="./css/base.css?v=20261217-2">
 <link rel="stylesheet" href="./css/profile.css">
+<link rel="stylesheet" href="./css/music.css?v=20261217-2">
 <link rel="stylesheet" href="./css/effects.css?v=20261216-4">
 <link rel="stylesheet" href="./css/appearance.css?v=20261216-4">
 <canvas id="scene" aria-hidden="true"></canvas>
@@ -21,11 +22,21 @@
 <h1>MayDayEz</h1>
 <div class="profile-status" id="discord-status" data-status="unknown" role="status" lang="en">Connecting…</div>
 <p class="profile-quote" id="profile-quote" lang="en" hidden></p>
-<section class="music-player" id="music-player" aria-label="Music player">
- <div class="music-title">เพลงรักเพลงแรก (Blooming)</div><div class="music-artist">LANDOKMAI</div>
- <div class="music-timeline"><span id="music-time">0:00</span><input id="music-seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Seek" disabled><span id="music-duration">0:00</span></div>
- <div class="music-controls"><button id="music-play" type="button">Play</button><button id="music-mute" type="button" aria-pressed="false">Mute</button><input id="music-volume" type="range" min="0" max="100" value="5" aria-label="Volume"><span id="music-level">5%</span></div>
- <div id="music-status" role="status"></div>
+<section class="bgm-player" lang="en" aria-label="Background music player">
+ <div class="bgm-top">
+  <span class="bgm-note" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3h3m12 1a3 3 0 1 1-3-3h3M9 9l12-2"/></svg></span>
+  <div class="bgm-info"><a class="bgm-title" id="bgm-title" href="https://www.youtube.com/results?search_query=LANDOKMAI+Blooming" target="_blank" rel="noopener noreferrer" title="Open on YouTube" lang="th">เพลงรักเพลงแรก</a><div class="bgm-subtitle" id="bgm-artist">LANDOKMAI</div></div>
+  <div class="bgm-buttons">
+   <button class="bgm-button bgm-play" id="bgm-play" type="button" data-playing="false" aria-label="Play" title="Play"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 12 7-12 7z" fill="currentColor" stroke="none"/></svg><svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14" stroke-width="3"/></svg></button>
+   <div class="bgm-volume-control" id="bgm-volume-control">
+   <button class="bgm-button bgm-mute" id="bgm-mute" type="button" aria-pressed="false" aria-label="Mute" title="Mute"><svg class="volume-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm12 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><svg class="muted-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm13 0 5 6m0-6-5 6"/></svg></button>
+    <div class="bgm-volume-panel"><div class="bgm-volume-row"><input id="bgm-volume" class="bgm-seek" type="range" min="0" max="100" step="1" value="5" aria-label="Volume"><output id="bgm-volume-value" for="bgm-volume">5%</output></div></div>
+   </div>
+  </div>
+ </div>
+ <div class="bgm-timeline"><span id="bgm-current">0:00</span><input id="bgm-seek" class="bgm-seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Music position" disabled><span id="bgm-duration">--:--</span></div>
+ <p class="bgm-message" id="bgm-message" role="status"></p>
+ <audio id="bgm-audio" preload="auto" loop></audio>
 </section>
 <nav aria-label="ช่องทางติดตาม">
 <a href="https://www.twitch.tv/maydayez" target="_blank" rel="noopener noreferrer">
@@ -54,7 +65,7 @@
 <div id="site-entry" class="site-entry" lang="en" role="dialog" aria-modal="true" aria-label="Enter website">
  <button id="site-enter" type="button" aria-label="Click to enter"><span><small id="entry-welcome" class="entry-welcome" hidden>Welcome back.</small>click to enter...</span></button>
 </div>
-<script type="module" src="./js/main.js?v=20261217-1"></script>
+<script type="module" src="./js/main.js?v=20261217-2"></script>
 
 
 

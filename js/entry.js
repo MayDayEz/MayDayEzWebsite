@@ -1,4 +1,4 @@
-import { startBgm } from './music.js?v=20261217-1';
+import { startBgm } from './music.js?v=20261217-2';
 export function initEntry(){
  const root=document.documentElement,entry=document.getElementById('site-entry'),button=document.getElementById('site-enter'),profile=document.querySelector('main');
  if(!entry||!button||!profile){root.classList.remove('entry-pending','entry-exiting');if(profile)profile.inert=false;return;}
