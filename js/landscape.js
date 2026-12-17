@@ -152,4 +152,5 @@ setInterval(()=>{if(!document.hidden)paint();},60000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)centerScene(true);else paint();});
 addEventListener('resize',()=>{centerScene(true);paint();});
 paint();
+return dt=>{waterTime+=dt;compositeScene();};
 }

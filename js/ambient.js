@@ -1,6 +1,6 @@
 import { effectBudget, sampleEffectFrame, resetEffectSample, recordEffectWork } from './performance.js';
 
-export function initAmbient(){
+export function initAmbient(advanceWater){
  const motion=matchMedia('(prefers-reduced-motion: no-preference)');
  const mouse=matchMedia('(hover: hover) and (pointer: fine)');
  // Low-resolution ambient overlay; the existing landscape stays untouched.
@@ -70,7 +70,7 @@ export function initAmbient(){
   const dt=last?Math.min((t-last)/1000,.15):0;last=t;elapsed+=dt;
   const w=base.width,h=base.height,p=period();
   if(w!==layer.width||h!==layer.height||p!==mode){layer.width=w;layer.height=h;mode=p;seed(w,h);elapsed=0;}
-  waterTime+=dt;compositeScene();
+  advanceWater(dt);
   ctx.clearRect(0,0,w,h);
   if(mode==='night')drawNightSky(w,h);
   for(const o of items.slice(0,Math.ceil(items.length*budget.particles))){

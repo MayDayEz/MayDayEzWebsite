@@ -2,6 +2,15 @@ let started=false;
 export function startBgm(){
  if(started)return;started=true;
  const el=id=>document.getElementById(id);
+ const art=document.querySelector('.bgm-note');
+ const id=new URL(el('bgm-title').href).searchParams.get('v');
+ if(art && /^[A-Za-z0-9_-]{11}$/.test(id||'')){
+  const cover=new Image();
+  cover.alt='';
+  cover.referrerPolicy='no-referrer';
+  cover.onload=()=>art.append(cover);
+  cover.src='https://i.ytimg.com/vi/'+id+'/mqdefault.jpg';
+ }
  const play=el('bgm-play'),mute=el('bgm-mute'),seek=el('bgm-seek'),vol=el('bgm-volume'),level=el('bgm-volume-value'),status=el('bgm-message');
  const src=new URL('../'+encodeURIComponent('เพลงรักเพลงแรก - LANDOKMAI.mp3'),import.meta.url).href;
  const first=el('bgm-audio');first.src=src;
