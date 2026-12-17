@@ -28,3 +28,5 @@ a:active{transform:translateY(2px)}
 @media(max-height:630px){nav{margin-top:18px}body{padding-bottom:32px}}
 @media(prefers-reduced-motion:reduce){a{transition:none}}
 
+
+.music-player{margin:18px auto 0;padding:14px 16px;border:1px solid #ffffff45;border-radius:16px;background:#191432df;color:#fff8ec;text-align:left;font-size:13px;box-shadow:0 4px 16px #100d2544}.music-title{font-weight:600;font-size:16px}.music-artist{opacity:.75;margin-top:3px}.music-timeline,.music-controls{display:flex;align-items:center;gap:9px;margin-top:12px}.music-player input[type=range]{flex:1;min-width:0;accent-color:#c6a2ff;cursor:pointer}.music-player button{font:inherit;color:inherit;background:#ffffff14;border:1px solid #ffffff40;border-radius:8px;padding:7px 10px;cursor:pointer}.music-player button:hover{background:#ffffff30}.music-timeline span,.music-controls span{font-variant-numeric:tabular-nums;white-space:nowrap}.music-player #music-status:empty{display:none}.music-player #music-status{margin-top:8px;font-size:12px}

@@ -1,31 +1,4 @@
-// Background music starts only after the entry gesture.
-function startBgm(){
- const src=new URL('../'+encodeURIComponent('เพลงรักเพลงแรก - LANDOKMAI.mp3'),import.meta.url).href;
- const decks=[new Audio(src),new Audio(src)];
- const volume=.05,fade=3;
- let active=0,mixing=false,raf=0;
- for(const a of decks){a.preload='auto';a.volume=0;}
- decks[0].volume=volume;
- decks[0].loop=true;
- function tick(){
-  const a=decks[active],b=decks[1-active];
-  if(!mixing&&!a.paused&&Number.isFinite(a.duration)&&a.duration>fade*2&&a.duration-a.currentTime<=fade){
-   mixing=true;b.currentTime=0;b.volume=0;
-   b.play().then(()=>{
-    const begin=performance.now();
-    function blend(now){
-     const t=Math.min(1,(now-begin)/(fade*1000));
-     a.volume=volume*Math.cos(t*Math.PI/2);
-     b.volume=volume*Math.sin(t*Math.PI/2);
-     if(t<1){raf=requestAnimationFrame(blend);return;}
-     a.pause();a.currentTime=0;a.loop=false;b.loop=true;active=1-active;mixing=false;
-    }
-    a.loop=false;raf=requestAnimationFrame(blend);
-   }).catch(()=>{a.loop=true;a.volume=volume;mixing=false;});
-  }
- }
- decks[0].play().then(()=>{const timer=setInterval(tick,100);window.addEventListener('pagehide',()=>{clearInterval(timer);cancelAnimationFrame(raf);decks.forEach(a=>a.pause());},{once:true});}).catch(()=>{});
-}
+import { startBgm } from './music.js?v=20261217-1';
 export function initEntry(){
  const root=document.documentElement,entry=document.getElementById('site-entry'),button=document.getElementById('site-enter'),profile=document.querySelector('main');
  if(!entry||!button||!profile){root.classList.remove('entry-pending','entry-exiting');if(profile)profile.inert=false;return;}

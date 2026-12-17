@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MayDayEz • Twitch & Discord</title>
 
-<link rel="stylesheet" href="./css/base.css?v=20261216-4">
+<link rel="stylesheet" href="./css/base.css?v=20261217-1">
 <link rel="stylesheet" href="./css/profile.css">
 <link rel="stylesheet" href="./css/effects.css?v=20261216-4">
 <link rel="stylesheet" href="./css/appearance.css?v=20261216-4">
@@ -21,6 +21,12 @@
 <h1>MayDayEz</h1>
 <div class="profile-status" id="discord-status" data-status="unknown" role="status" lang="en">Connecting…</div>
 <p class="profile-quote" id="profile-quote" lang="en" hidden></p>
+<section class="music-player" id="music-player" aria-label="Music player">
+ <div class="music-title">เพลงรักเพลงแรก (Blooming)</div><div class="music-artist">LANDOKMAI</div>
+ <div class="music-timeline"><span id="music-time">0:00</span><input id="music-seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Seek" disabled><span id="music-duration">0:00</span></div>
+ <div class="music-controls"><button id="music-play" type="button">Play</button><button id="music-mute" type="button" aria-pressed="false">Mute</button><input id="music-volume" type="range" min="0" max="100" value="5" aria-label="Volume"><span id="music-level">5%</span></div>
+ <div id="music-status" role="status"></div>
+</section>
 <nav aria-label="ช่องทางติดตาม">
 <a href="https://www.twitch.tv/maydayez" target="_blank" rel="noopener noreferrer">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg>
@@ -48,7 +54,7 @@
 <div id="site-entry" class="site-entry" lang="en" role="dialog" aria-modal="true" aria-label="Enter website">
  <button id="site-enter" type="button" aria-label="Click to enter"><span><small id="entry-welcome" class="entry-welcome" hidden>Welcome back.</small>click to enter...</span></button>
 </div>
-<script type="module" src="./js/main.js?v=20261216-4"></script>
+<script type="module" src="./js/main.js?v=20261217-1"></script>
 
 
 
