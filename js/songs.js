@@ -2,6 +2,7 @@ export function initSongs(){
 const songs=[
  ['Somebody To You','The Vamps ft. Demi Lovato','0go2nfVXFgA'],
  ['เพลงรักเพลงแรก','LANDOKMAI','N9bashij_7c'],
+ ['คิดแบบไหน (Feel It Too?)','Peter-Mind','vfH6a9TuT7M'],
 ];
 const el=id=>document.getElementById(id), rail=el('rail');
 let current=0,start=null,swiped=false;
@@ -15,7 +16,7 @@ const cards=songs.concat(songs).map(([title,artist,id],i)=>{
  img.src='https://i.ytimg.com/vi/'+id+'/mqdefault.jpg';
  a.addEventListener('click',e=>{if(swiped&&e.detail){e.preventDefault();return}if(current!==i){e.preventDefault();show(i)}});
  dot.setAttribute('aria-label',title);
- dot.onclick=()=>{if(current%songs.length!==i)show(current+1)};
+ dot.onclick=()=>{const offset=(i-current%songs.length+songs.length)%songs.length;if(offset)show(current+(offset>songs.length/2?offset-songs.length:offset))};
  rail.append(a);if(i<songs.length)el('dots').append(dot);
  return {a,dot};
 });
