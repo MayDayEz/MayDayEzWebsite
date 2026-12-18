@@ -1,10 +1,10 @@
 import { initAppearance } from './appearance.js?v=20261216-4';
-import { initLandscape } from './landscape.js?v=20261217-3';
+import { initLandscape } from './landscape.js?v=20261218-3';
 import { initDiscord } from './discord.js';
 import { initVisitors } from './visitors.js';
-import { initAmbient } from './ambient.js?v=20261217-3';
+import { initAmbient } from './ambient.js?v=20261218-3';
 import { initSongs } from './songs.js?v=20261218-2';
-import { initQuote, initTilt, initIdle, initClockAndNavigation } from './interactions.js?v=20261216-4';
+import { initQuote, initTilt, initIdle, initClockAndNavigation } from './interactions.js?v=20261218-3';
 
 initSongs();
 initQuote();

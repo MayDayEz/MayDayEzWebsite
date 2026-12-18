@@ -7,7 +7,6 @@
 .appearance-options button{border:1px solid transparent;border-radius:7px;background:transparent;color:#d6cfea;padding:5px 9px;font:600 11px/1.4 Segoe UI,Tahoma,sans-serif;cursor:pointer}
 .appearance-options button[aria-pressed=true]{background:#49335f;color:#fff8ec;border-color:#c6a2ff90}
 .appearance-options button:hover{color:#fff8ec;background:#35254e}
-html.entry-pending .appearance-control{visibility:hidden;opacity:0;pointer-events:none}
 html:has(main.is-idle) .appearance-control{opacity:.08;pointer-events:none}
 @media(max-width:560px){.appearance-control{position:relative;inset:auto;justify-items:center;justify-self:center;margin:16px auto 0;z-index:auto}}
 @media(prefers-reduced-motion:reduce){#scene-shade,.appearance-control{transition:none}}

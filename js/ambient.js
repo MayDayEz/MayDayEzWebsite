@@ -7,7 +7,6 @@ export function initAmbient(advanceWater){
  const layer=document.getElementById('ambient'),base=document.getElementById('scene');
  const ctx=layer.getContext('2d');
  if(!ctx)return;
- const root=document.documentElement;
  let frame=0,last=0,mode='',items=[],elapsed=0;
  const random=(a,b)=>a+Math.random()*(b-a);
  function period(){const h=new Date().getHours();return h>=5&&h<9?'morning':h>=9&&h<15?'day':h>=15&&h<19?'evening':'night';}
@@ -61,7 +60,7 @@ export function initAmbient(advanceWater){
  }
  function draw(t){
   frame=0;
-  if(!motion.matches||document.hidden||root.classList.contains('entry-pending')){ctx.clearRect(0,0,layer.width,layer.height);last=0;return;}
+  if(!motion.matches||document.hidden){ctx.clearRect(0,0,layer.width,layer.height);last=0;return;}
   frame=requestAnimationFrame(draw);
   sampleEffectFrame(t);
   const budget=effectBudget(),interval=mouse.matches?budget.ambient:budget.mobile;
@@ -110,9 +109,8 @@ export function initAmbient(advanceWater){
  function restart(){
   if(frame)cancelAnimationFrame(frame);frame=0;last=0;resetEffectSample();
   ctx.clearRect(0,0,layer.width,layer.height);
-  if(motion.matches&&!document.hidden&&!root.classList.contains('entry-pending'))frame=requestAnimationFrame(draw);
+  if(motion.matches&&!document.hidden)frame=requestAnimationFrame(draw);
  }
- new MutationObserver(restart).observe(root,{attributes:true,attributeFilter:['class']});
  document.addEventListener('visibilitychange',restart);
  motion.addEventListener('change',restart);mouse.addEventListener('change',restart);
  restart();

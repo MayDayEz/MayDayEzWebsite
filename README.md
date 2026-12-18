@@ -13,12 +13,12 @@ Open the repository folder in VS Code and use Live Server, or run `python -m htt
 - `js/main.js`: initialization order.
 - `js/config.js`: optional profile quote, Discord ID, public Supabase endpoint/key, idle timeout.
 - `js/theme.js`, `js/landscape.js`, `js/ambient.js`, `js/performance.js`: sky palette, scene, particles and render budget.
-- `js/entry.js`: standalone entrance transition and local returning-visitor greeting.
+- `js/songs.js`, `css/songs.css`: vertical favorite song cards linking to YouTube.
 - `js/discord.js`, `js/visitors.js`, `js/interactions.js`: presence, counter and interactions.
 
 ## Optional quote
 
-Set `PROFILE_QUOTE` in `js/config.js` to a text string to show the centered, unboxed quote below the profile status. Leave it empty to hide the element without reserving space. The website no longer contains music players or audio files in the current branch.
+Set `PROFILE_QUOTE` in `js/config.js` to a text string to show the centered, unboxed quote below the profile status. Leave it empty to hide the element without reserving space.
 
 ## External services
 

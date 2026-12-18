@@ -5,7 +5,6 @@ const scene=document.querySelector('#scene'), c=scene.getContext('2d');
 // Preserve the landscape as a single horizontal camera movement.
 const sceneLayers=Array.from({length:3},()=>document.createElement('canvas'));
 const sceneMotion=matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
-const sceneRoot=document.documentElement;
 let sceneX=0,sceneTargetX=0,sceneFrame=0;
 let waterTime=0,waterRipples=[],waterHorizon=0,waterSunlight=true;
 function seedWater(w,h){
@@ -67,13 +66,13 @@ function compositeScene(){
 }
 function animateScene(){
  sceneFrame=0;
- if(document.hidden||!sceneMotion.matches||sceneRoot.classList.contains('entry-pending'))return;
+ if(document.hidden||!sceneMotion.matches)return;
  sceneX+=(sceneTargetX-sceneX)*.14;
  if(Math.abs(sceneTargetX-sceneX)<.002)sceneX=sceneTargetX;
  compositeScene();
  if(sceneX!==sceneTargetX)sceneFrame=requestAnimationFrame(animateScene);
 }
-function queueScene(){if(!sceneFrame&&!document.hidden&&sceneMotion.matches&&!sceneRoot.classList.contains('entry-pending'))sceneFrame=requestAnimationFrame(animateScene);}
+function queueScene(){if(!sceneFrame&&!document.hidden&&sceneMotion.matches)sceneFrame=requestAnimationFrame(animateScene);}
 function centerScene(immediate=false){
  sceneTargetX=0;
  if(immediate){
@@ -82,7 +81,7 @@ function centerScene(immediate=false){
  }else queueScene();
 }
 window.addEventListener('pointermove',e=>{
- if(!sceneMotion.matches||document.hidden||sceneRoot.classList.contains('entry-pending')||e.pointerType!=='mouse')return;
+ if(!sceneMotion.matches||document.hidden||e.pointerType!=='mouse')return;
  sceneTargetX=Math.max(-1,Math.min(1,e.clientX/Math.max(1,innerWidth)*2-1));queueScene();
 },{passive:true});
 document.documentElement.addEventListener('pointerleave',()=>centerScene());

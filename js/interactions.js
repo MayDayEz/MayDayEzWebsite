@@ -40,13 +40,13 @@ export function initTilt(){
 }
 
 export function initIdle(){
- const root=document.documentElement,profile=document.querySelector('main');
+ const profile=document.querySelector('main');
  const originalTitle=document.title;
  const awayTitle='Come back... • MayDayEz';
  const idleDelay=IDLE_DELAY_MS;
  let timer=0,lastActivity=performance.now();
  function clearIdleTimer(){if(timer)clearTimeout(timer);timer=0;}
- function eligible(){return !document.hidden&&!root.classList.contains('entry-pending');}
+ function eligible(){return !document.hidden;}
  function checkIdle(){
   timer=0;
   if(!eligible())return;
@@ -73,7 +73,6 @@ export function initIdle(){
   document.addEventListener(event,wake,{capture:true,passive:true});
  }
  window.addEventListener('focus',wake);
- new MutationObserver(resetIdle).observe(root,{attributes:true,attributeFilter:['class']});
  document.addEventListener('visibilitychange',syncVisibility);
  syncVisibility();
 }
