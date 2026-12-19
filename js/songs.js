@@ -3,6 +3,7 @@ const songs=[
  ['Somebody To You','The Vamps ft. Demi Lovato','0go2nfVXFgA'],
  ['เพลงรักเพลงแรก','LANDOKMAI','N9bashij_7c'],
  ['คิดแบบไหน (Feel It Too?)','Peter-Mind','vfH6a9TuT7M'],
+ ['แฟนตัวยง','วงแทมมะริน','YvcZN4QToXQ'],
 ];
 const el=id=>document.getElementById(id), rail=el('rail');
 let current=0,start=null,swiped=false;
