@@ -3,7 +3,7 @@ import { initLandscape } from './landscape.js?v=20261218-3';
 import { initDiscord } from './discord.js';
 import { initVisitors } from './visitors.js';
 import { initAmbient } from './ambient.js?v=20261218-3';
-import { initSongs } from './songs.js?v=YvcZN4QToXQ';
+import { initSongs } from './songs.js?v=d1sm_7lOm3k';
 import { initQuote, initTilt, initIdle, initClockAndNavigation } from './interactions.js?v=20261218-3';
 
 initSongs();
